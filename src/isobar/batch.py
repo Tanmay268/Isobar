@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import csv
 from collections import deque
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -241,11 +241,13 @@ def stream_file(
     chunk: int = DEFAULT_CHUNK,
     percent: bool = False,
     date_format: str | None = None,
+    progress: Callable[[int], None] | None = None,
 ) -> BatchSummary:
     """Price a file and write the records as chunks complete, with bounded memory.
 
     At most `3 * workers` chunks are in flight. Records are written in input order. The digest
-    equals `Results.digest()` of the same run held in memory.
+    equals `Results.digest()` of the same run held in memory. `progress` is called with the number
+    of rows finished after each chunk.
     """
     src = Path(path)
     lines = _data_lines(src)
@@ -274,6 +276,8 @@ def stream_file(
             writer.write(res)
             summary.rows += res.n
             summary.priced += int((res.status == ROW_OK).sum())
+            if progress is not None:
+                progress(summary.rows)
 
         if workers <= 1:
             for job in jobs():

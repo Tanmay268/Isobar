@@ -28,6 +28,10 @@ Last updated: 2026-12-05.
 - Fill the candidate name, roll number and commit SHA in `SUBMISSION.md`.
 - Run the GitHub Actions workflow (it has not been run from this environment).
 
+## Dashboard
+
+- Done: HTTP API, job manager, eight-page single-page application, explanation functions, API tests, browser checks, container serving, documentation, screenshots.
+
 ## Done (final phases)
 
 - Phase 8: two-million comparison validation: 1,999,974 comparisons, no violations.

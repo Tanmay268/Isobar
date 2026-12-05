@@ -21,7 +21,7 @@ Trade-offs: float64 with a validated error bound instead of decimals (much faste
 
 ## 3. User interface design
 
-A command line and one static HTML receipt without scripts: inputs, results, cash-flow ladder, price-yield chart, error bound, hash. No server.
+A local dashboard (`make ui`) has eight pages covering every feature: pricing with schedule, cash flows, sensitivities, option yields and certificate; batch results with distributions, rejected rows and a determinism check; verification; benchmarks; elasticity; day-count and calendar tools; documents. It calls the same engine over a JSON API, loads nothing from the internet and works from phones to desktops. A command line and a one-page HTML receipt remain.
 
 ## 4. Architecture and technical approach
 
@@ -29,7 +29,7 @@ Dirty price is the sum of `amount_i * (1 + y/f)^(-x_i)`, computed as `exp(-x_i *
 
 ## 5. Invariants, concurrency and edge cases
 
-Fifteen invariants are tested, among them: yield round trip, clean plus accrued equals dirty, monotonic price, identical output for 1, 2 and 4 workers and any chunk size, a bond priced alone equals the same bond in a batch byte for byte, derivatives against closed form and 120-bit differences, error bound never exceeded, and yield-to-worst ordering. Edge cases: leap years, month ends, short and long stubs, settlement on a coupon date, inside an ex-coupon window or after an adjusted last payment, yields from -30% to 300%, unreachable prices, and 100,000 fuzzed documents with no unhandled error.
+Fifteen invariants are tested, including yield round trip, clean plus accrued equals dirty, monotonic price, identical output for 1, 2 and 4 workers and any chunk size, a bond priced alone equals the same bond in a batch byte for byte, derivatives against closed form and 120-bit differences, error bound never exceeded, and yield-to-worst ordering. Edge cases: leap years, month ends, short and long stubs, settlement on a coupon date, inside an ex-coupon window or after an adjusted last payment, yields from -30% to 300%, unreachable prices, and 100,000 fuzzed documents with no unhandled error.
 
 ## 6. Benchmarks
 
@@ -47,7 +47,7 @@ The error bound adds 1.55x to a price-only reprice. Against a naive Python loop 
 
 ## 7. Trade-offs and scalability limits
 
-Python limits throughput to the figures above. At ten times the load the first limits are Python date generation for distinct structures, padded-matrix memory and `exp` cost. Responses: a compiled date helper behind the same interface, bucketing by cash-flow count, shared discount factors, and sharding by structure hash. 30/360 with adjusted payment dates matches QuantLib on at least 95% of bonds, not all (R-02).
+At ten times the load the first limits are Python date generation for distinct structures, padded-matrix memory and `exp` cost. Responses: a compiled date helper behind the same interface, bucketing by cash-flow count, shared discount factors, and sharding by structure hash. 30/360 with adjusted payment dates matches QuantLib on at least 95% of bonds, not all (R-02).
 
 ## 8. AI assistance audit log
 

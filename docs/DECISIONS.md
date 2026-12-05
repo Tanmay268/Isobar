@@ -92,6 +92,18 @@ Decision: Clean price, dirty price and accrued interest are quoted per 100 of th
 
 Reasoning: This is the market convention for amortizing bonds and the one QuantLib uses. It makes no difference for bonds that do not amortize.
 
+## D-12: Dashboard as a local web application over the same engine
+
+Date: 2026-12-06. Status: accepted.
+
+Context: Reviewers should be able to see every feature and result without reading a terminal. The project already guarantees one pricing engine, identical output on every platform, pinned dependencies and a one-command run.
+
+Decision: A standard-library HTTP server (`isobar.web.server`) serves a single-page application and a JSON API. The API functions in `isobar.web.api` call the same engine, compiler, solver, oracle and benchmark code as the command line. Long work (batches, verification, benchmarks) runs as background jobs that the page polls. The front end is plain JavaScript modules, CSS and hand-written SVG charts in `src/isobar/web/static`, with no build step and no external resource. The server binds to 127.0.0.1 by default.
+
+Alternatives: FastAPI with uvicorn (adds about ten hash-locked dependencies for no capability this use needs). A React or Vue front end with a bundler (needs Node in the build, a second lockfile and a larger attack surface). Streamlit or Dash (heavy dependencies and less control of the layout). Re-implementing pricing in JavaScript for instant feedback (would create a second engine and weaken the determinism and error-bound guarantees).
+
+Consequences: The pinned Python dependencies are unchanged. The dashboard works offline and inside the container. Each request runs the engine on the server, so figures shown are real. The threading server is adequate for one local user or a few reviewers and is not meant for the public internet. Job results are kept in memory (the last 12 jobs) and are lost when the server stops.
+
 ## D-11: Streaming batch with an incremental digest
 
 Date: 2026-12-05. Status: accepted.

@@ -26,6 +26,11 @@ Isobar is a single Python package (`src/isobar`) with no service, database or ne
 | `synth.py` | Seeded generator of varied bonds. |
 | `verify.py` | Verification checks behind `isobar verify`. |
 | `bench.py` | Benchmark harness. |
+| `explain.py` | Schedule tables, per-exercise option yields, day-count and calendar tables for the dashboard and scripts. |
+| `web/server.py` | HTTP server: routing, static files, Host check, size limit, security headers. |
+| `web/api.py` | API handlers that call the engine: price, schedule, batch, verify, benchmark, elasticity, samples, documents. |
+| `web/jobs.py` | Background jobs with progress for long work. |
+| `web/static/` | The single-page application: `index.html`, `css/app.css`, `js/` (shell, charts, pages). |
 | `cli.py`, `demo.py`, `__main__.py` | Command-line interface and the sample workload. |
 
 ## Component diagram
@@ -45,6 +50,22 @@ flowchart LR
     D[detmath, jets, certify] --> K
     D --> S
 ```
+
+## Dashboard
+
+```mermaid
+flowchart LR
+    B[Browser: single-page app] -->|JSON over HTTP| S[web.server]
+    S --> A[web.api]
+    A --> E[engine, compile, solve, kernel]
+    A --> X[explain]
+    A --> V[verify, oracle, bench, elasticity]
+    A --> J[web.jobs: background jobs]
+    J --> P[batch.stream_file: process pool]
+    A --> D[docs, bench results, sample data]
+```
+
+The browser holds no pricing logic. A page sends a term sheet and a quote, and the server returns the record, the cash-flow ladder, the schedule, option yields, the chart points and the receipt. Long work returns a job id that the page polls every 250 to 500 ms for progress and the final result.
 
 ## Batch data flow
 

@@ -3,10 +3,11 @@ IMAGE      ?= isobar
 OUT        ?= $(CURDIR)/out
 PYTHON     ?= python
 
-.PHONY: run test verify bench lint typecheck run-local test-local clean help
+.PHONY: run ui test verify bench lint typecheck run-local ui-local test-local clean help
 
 help:
 	@echo "make run        build the image and run the sample workload (container)"
+	@echo "make ui         start the dashboard at http://localhost:8765 (container)"
 	@echo "make test       run the test suite in a container"
 	@echo "make verify     run the verification checks in a container"
 	@echo "make bench      run the full benchmark in a container, writes bench/results.md"
@@ -18,6 +19,13 @@ run:
 	docker build --target runtime -t $(IMAGE) .
 	mkdir -p "$(OUT)" && chmod a+rwx "$(OUT)"
 	docker run --rm -v "$(OUT):/out" $(IMAGE)
+
+ui:
+	docker build --target runtime -t $(IMAGE) .
+	docker run --rm -p 8765:8765 $(IMAGE) serve --host 0.0.0.0
+
+ui-local:
+	$(PYTHON) -m isobar serve --open
 
 test:
 	docker build --target test -t $(IMAGE)-test .

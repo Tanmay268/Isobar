@@ -73,6 +73,18 @@ _SCHEDULE_FIELDS = {
 }
 
 
+_FIELD_WORDS = re.compile(r"[a-z_]+")
+_KNOWN_FIELDS = frozenset(TermSheet.model_fields) | (frozenset(Quote.model_fields) - {"yield_"}) | {"yield"}
+
+
+def _field_in_message(message: str) -> str:
+    """Name the first field mentioned in a model-level error message, or an empty string."""
+    for word in _FIELD_WORDS.findall(message):
+        if word in _KNOWN_FIELDS:
+            return str(word)
+    return ""
+
+
 def normalize_name(name: str) -> str:
     """Normalize a column or key name: lower case, runs of non-alphanumerics become '_'."""
     return re.sub(r"[^a-z0-9]+", "_", name.strip().lower()).strip("_")
@@ -220,8 +232,8 @@ class RowParser:
             return PricingRequest(termsheet=TermSheet(**term), quote=Quote(**quote))
         except ValidationError as exc:
             first = exc.errors()[0]
-            loc = ".".join(str(p) for p in first["loc"])
-            raise InputError(first["msg"], row, loc) from exc
+            loc = ".".join(str(p) for p in first["loc"]) or _field_in_message(first["msg"])
+            raise InputError(first["msg"].removeprefix("Value error, "), row, loc) from exc
         except (TypeError, ValueError) as exc:
             raise InputError(str(exc), row) from exc
 

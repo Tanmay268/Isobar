@@ -20,6 +20,8 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 | FR-12 | The engine prices batches in parallel. Output is identical for any worker count. | Done |
 | FR-13 | The CLI provides `price`, `batch`, `verify`, `bench`, `elasticity` and `schema` commands. | Done |
 | FR-14 | The CLI writes a single static HTML receipt for one bond. | Done |
+| FR-16 | A local dashboard exposes every feature: pricing with schedule, cash flows, sensitivities, option yields, curve and certificate; batch pricing with distributions, rejected rows, results table and downloads; verification; benchmarks; elasticity; day-count and calendar tools; the project documents. | Done |
+| FR-17 | The dashboard calls the same engine as the command line through a JSON API. It contains no pricing logic. | Done |
 | FR-15 | Input adapters read JSONL and CSV files with flexible column names and report the row and field of any error. | Done |
 
 ## Non-functional requirements
@@ -33,6 +35,8 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 | NFR-05 | All dependencies are pinned with hashes. | Done |
 | NFR-06 | Source code passes `ruff` and `mypy --strict`. | Done |
 | NFR-07 | Malformed input never raises an unhandled exception and never produces NaN or infinity in output. | Done |
+| NFR-09 | The dashboard loads no external script, style, font or image, so it works offline. | Done |
+| NFR-10 | The dashboard is usable from 360 px to wide desktop screens, has visible keyboard focus and respects reduced motion and the system colour scheme. | Done |
 | NFR-08 | The engine does not call platform `exp`, `log` or `pow` in the pricing path. | Done |
 
 ## Invariants

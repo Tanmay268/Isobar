@@ -69,6 +69,39 @@ Prints the JSON Schema of the term sheet and quote, with the accepted column nam
 
 Runs the sample workload used by `make run`: verification, one receipt, a batch of `data/sample_termsheets.jsonl` with one and several workers, an elasticity estimate and a quick benchmark. Output files go to `--out-dir`.
 
+### `serve`
+
+```text
+isobar serve [--host 127.0.0.1] [--port 8765] [--open]
+```
+
+Starts the dashboard. In a container use `--host 0.0.0.0` and publish the port: `docker run --rm -p 8765:8765 isobar serve --host 0.0.0.0`. With the default host the server answers only requests addressed to localhost.
+
+## Dashboard HTTP API
+
+All bodies are JSON. Errors have the form `{"error": {"message": "...", "field": "..."}}` with status 400 (malformed request), 404, 413 (body above 64 MB, set with `ISOBAR_MAX_BODY_MB`), 421 (wrong Host) or 422 (invalid input, `field` names the form field).
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/meta` | Engine version, platform, choices for the forms, ready-made example bonds. |
+| `POST /api/price` | Price one bond. Returns the record, receipt hash, cash-flow ladder, schedule, option yields, chart points, curve and receipt HTML. |
+| `POST /api/schedule` | Compile a term sheet and return its schedule. |
+| `POST /api/daycount` | Days and year fractions between two dates under every convention. |
+| `POST /api/calendar` | How each business-day rule moves a date, and the days around it. |
+| `POST /api/batch` | Start a batch job from a sample, generated bonds or uploaded text. Returns a job id. |
+| `GET /api/jobs/{id}` | Status, progress and result of a job. |
+| `GET /api/jobs/{id}/rows` | One page of batch results. Query: `offset`, `limit` (at most 200), `sort`, `dir`, `status`, `q`. |
+| `GET /api/jobs/{id}/download?format=csv\|jsonl` | The full batch output. |
+| `POST /api/determinism` | Price a file with several worker counts and chunk sizes and compare the digests. |
+| `POST /api/verify` | Start the verification checks as a job. |
+| `POST /api/bench` | Start a quick benchmark as a job. |
+| `POST /api/elasticity` | Estimate demand elasticity from generated data or CSV text. |
+| `GET /api/reports` | Stored results: bound validation, stress run, benchmark, conformance matrix. |
+| `GET /api/docs`, `GET /api/docs/{name}` | The project documents. Only known names are served. |
+| `GET /api/samples/{name}` | Bundled sample files: `curve`, `demand`, `termsheets.jsonl`, `bonds.csv`. |
+
+Job results are kept in memory for the last 12 jobs.
+
 ## Python API
 
 ### Pricing

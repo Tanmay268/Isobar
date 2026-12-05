@@ -8,5 +8,5 @@ __pycache__
 .hypothesis
 out
 *.egg-info
-docs
 .github
+bench/*.log

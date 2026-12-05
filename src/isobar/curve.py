@@ -68,8 +68,13 @@ def curve_from_points(as_of: int, days: I64, values: F64, kind: str) -> Curve:
 
 
 def load_curve(path: str | Path, as_of: str | None = None, percent: bool = False) -> Curve:
-    """Read a curve from CSV. The as-of date comes from the argument or a `# as_of=` line."""
-    lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
+    """Read a curve from a CSV file. The as-of date comes from the argument or a `# as_of=` line."""
+    return parse_curve_text(Path(path).read_text(encoding="utf-8-sig"), as_of, percent)
+
+
+def parse_curve_text(text: str, as_of: str | None = None, percent: bool = False) -> Curve:
+    """Parse curve CSV text. The as-of date comes from the argument or a `# as_of=` line."""
+    lines = text.splitlines()
     as_of_text = as_of
     body: list[str] = []
     for ln in lines:

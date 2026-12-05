@@ -4,6 +4,13 @@ Dates use YYYY-MM-DD. Newest entries first.
 
 ## Unreleased
 
+### 2026-12-06
+
+- Added the dashboard: `isobar serve`, `isobar.web` (server, API, jobs, static front end), `isobar.explain`, `make ui`, tests and `scripts/ui_check.py`.
+- Added `batch.stream_file` progress reporting, `curve.parse_curve_text`, `elasticity.estimate_with_samples` and histogram data in the verification check.
+- Model-level validation errors now name their field.
+- Updated the cross-platform digest in the testing strategy after the digest definition changed (D-11).
+
 ### 2026-12-05
 
 - Added `dates.py`, `daycount.py` (seven day-count conventions), `calendars.py`, `errors.py`, `termsheet.py` and `adapters.py`.

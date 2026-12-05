@@ -76,6 +76,7 @@ def run_demo(out_dir: Path, workers: int) -> int:
             print(line)
     print(f"written {out_dir / 'bench_quick.md'}")
 
+    print("\nTo explore every feature in a browser, run: make ui   (then open http://localhost:8765)")
     print(
         f"\nTotal time {time.perf_counter() - t0:.1f} s. {'All checks passed.' if ok else 'A check FAILED.'}"
     )

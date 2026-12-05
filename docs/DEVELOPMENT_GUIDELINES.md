@@ -47,6 +47,15 @@ These rules keep results identical on every machine. Details are in `SYSTEM_DESI
 | New schedule rule | Change `generate_grid` and add a case to `tests/conformance/generate.py`. |
 | New input column name | Add it to `adapters._ALIASES`. |
 
+## Dashboard
+
+- Run it with `python -m isobar serve --open`. Static files are read on every request, so a reload shows front-end changes. Restart the server after changing Python code.
+- The front end has no build step and no dependency. Do not add a CDN link, a web font or a package. The test `test_front_end_loads_nothing_from_the_internet` fails if one appears.
+- Build DOM nodes with `h()` and `s()` in `static/js/dom.js`. Do not use `innerHTML`.
+- Pricing logic belongs in the Python engine. A page may format and chart what the API returns and nothing more.
+- Charts redraw at the width of their container (`fit` in `charts.js`) so text stays readable on phones.
+- Check a UI change at 390 and 1280 pixels with `python scripts/ui_check.py` (needs `pip install playwright` and Edge or Chromium).
+
 ## Tests
 
 Every change that affects a number needs a test that checks the number against an independent source: QuantLib for conventions, the mpmath oracle for numerical error, or a closed form. A tolerance must not be raised to make a test pass. If a comparison fails, find the cause and record it in `BUGS_AND_ISSUES.md`.

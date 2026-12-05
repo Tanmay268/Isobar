@@ -76,6 +76,11 @@ def build_parser() -> argparse.ArgumentParser:
     sc = sub.add_parser("schema", help="print or write the JSON Schema of the input")
     sc.add_argument("--out")
 
+    sv = sub.add_parser("serve", help="start the dashboard in your browser")
+    sv.add_argument("--host", default="127.0.0.1", help="address to listen on (use 0.0.0.0 in a container)")
+    sv.add_argument("--port", type=int, default=8765)
+    sv.add_argument("--open", action="store_true", help="open the dashboard in the default browser")
+
     de = sub.add_parser("demo", help="run the sample workload end to end (used by `make run`)")
     de.add_argument("--workers", type=int, default=0, help="0 means automatic")
     de.add_argument("--out-dir", default="out")
@@ -229,6 +234,12 @@ def cmd_schema(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    from isobar.web.server import serve
+
+    return serve(args.host, args.port, args.open)
+
+
 def cmd_demo(args: argparse.Namespace) -> int:
     from isobar.demo import run_demo
 
@@ -242,6 +253,7 @@ _COMMANDS = {
     "bench": cmd_bench,
     "elasticity": cmd_elasticity,
     "schema": cmd_schema,
+    "serve": cmd_serve,
     "demo": cmd_demo,
 }
 

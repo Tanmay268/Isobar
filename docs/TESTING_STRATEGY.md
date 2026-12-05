@@ -12,6 +12,7 @@ The tests check Isobar against sources that are independent of its own code: Qua
 | Oracle | `tests/oracle` | Prices, accrued interest and curve pricing against QuantLib. Numerical error against the mpmath oracle. |
 | Conformance | `tests/conformance` | Schedules against QuantLib across a convention matrix. Writes `matrix.md`. |
 | Stress | `tests/stress` | 100,000 fuzzed input documents. |
+| Dashboard API | `tests/unit/test_web_api.py` | Every endpoint against a real server: all example bonds price, validation errors name the field, batch results and downloads, determinism job, verification job, security headers, Host check, offline guarantee, every page module is served. |
 | Self-check | `isobar verify` | Determinism, batch independence, identities and the error bound, inside the runtime image. |
 
 Tests marked `slow` (one million date pairs per day count, two million oracle comparisons) are excluded by `-m "not slow"`.
@@ -79,7 +80,11 @@ Defects that this validation found are B-05 to B-09 in `BUGS_AND_ISSUES.md`. A 6
 | Same input, 1, 2 and 4 worker processes | identical digest |
 | Same input, chunk sizes 1, 7, 64, 600 | identical digest |
 | One bond alone, shuffled, and inside the full batch | identical bytes per row |
-| Windows host against the Linux container, 400-bond sample file | identical digest `4a740a51e4ea2318` |
+| Windows host against the Linux container, 400-bond sample file | identical digest `188023611434fb89` |
+
+## Dashboard checks in a browser
+
+`scripts/ui_check.py` drives the dashboard in a real browser (Playwright with Edge or Chromium; it is not in the lock files) at a desktop width and a phone width. It prices every example bond, opens every result tab, checks the receipt preview and download, triggers a validation error and checks it appears next to its field, runs a batch with sorting, filtering and the determinism check, uploads pasted rows, runs the verification checks, estimates elasticity, uses both calculators and opens the documents. It also fails on any console error other than the deliberate 422. The script passed against the dashboard served from the Linux container at widths of 1280 and 390 pixels, with no horizontal overflow on any page.
 
 ## Adversarial cases
 

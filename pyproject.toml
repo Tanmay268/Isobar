@@ -30,6 +30,9 @@ isobar = "isobar.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+isobar = ["web/static/**/*"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
@@ -50,6 +53,7 @@ ignore = ["N802", "N803", "N806", "N812", "N813", "RUF002", "RUF003", "UP042"]
 [tool.ruff.lint.per-file-ignores]
 "src/isobar/receipt.py" = ["E501"]  # HTML template
 "src/isobar/bench.py" = ["E501"]  # Markdown report strings
+"src/isobar/web/api.py" = ["E501"]  # preset descriptions shown to users
 
 [tool.mypy]
 python_version = "3.12"

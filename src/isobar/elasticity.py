@@ -66,14 +66,14 @@ def _huber_slope(x: F64, y: F64, iterations: int = 40) -> F64:
     return result
 
 
-def estimate_demand_elasticity(
+def estimate_with_samples(
     price: F64,
     quantity: F64,
     n_bootstrap: int = 1000,
     confidence: float = 0.95,
     seed: int = 0,
-) -> ElasticityResult:
-    """Estimate d ln(Q) / d ln(P) with a bootstrap confidence interval."""
+) -> tuple[ElasticityResult, F64]:
+    """Estimate d ln(Q) / d ln(P). Returns the result and the bootstrap slopes."""
     p = np.asarray(price, dtype=np.float64)
     q = np.asarray(quantity, dtype=np.float64)
     if p.shape != q.shape or p.ndim != 1:
@@ -94,7 +94,19 @@ def estimate_demand_elasticity(
     boots = _huber_slope(x[idx], y[idx])
     alpha = (1.0 - confidence) / 2.0
     lo, hi = np.quantile(boots, [alpha, 1.0 - alpha])
-    return ElasticityResult(point, float(lo), float(hi), confidence, int(p.size), n_bootstrap, seed)
+    result = ElasticityResult(point, float(lo), float(hi), confidence, int(p.size), n_bootstrap, seed)
+    return result, boots
+
+
+def estimate_demand_elasticity(
+    price: F64,
+    quantity: F64,
+    n_bootstrap: int = 1000,
+    confidence: float = 0.95,
+    seed: int = 0,
+) -> ElasticityResult:
+    """Estimate d ln(Q) / d ln(P) with a bootstrap confidence interval."""
+    return estimate_with_samples(price, quantity, n_bootstrap, confidence, seed)[0]
 
 
 def synthetic_demand(
@@ -111,7 +123,12 @@ def synthetic_demand(
 
 def load_demand_csv(path: str | Path) -> tuple[F64, F64]:
     """Read price and quantity columns from a CSV file with flexible column names."""
-    text = Path(path).read_text(encoding="utf-8-sig").splitlines()
+    return load_demand_text(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def load_demand_text(content: str) -> tuple[F64, F64]:
+    """Read price and quantity columns from CSV text with flexible column names."""
+    text = content.splitlines()
     rows = [ln for ln in text if ln.strip() and not ln.lstrip().startswith("#")]
     if len(rows) < 2:
         raise InputError("the demand file needs a header and at least one row")

@@ -15,6 +15,16 @@ Versions below are the ones pinned in `requirements.lock`. The lock file is the 
 | Hashing | hashlib (SHA-256) | Receipt hashes | None |
 | Parallelism | concurrent.futures.ProcessPoolExecutor | Batch pricing across processes, with a bounded window of chunks in flight | Threads (GIL), Dask or Ray (unneeded) |
 
+## Dashboard
+
+| Component | Choice | Purpose | Alternatives considered |
+|---|---|---|---|
+| HTTP server | `http.server.ThreadingHTTPServer` (standard library) | JSON API and static files, no new dependency | FastAPI and uvicorn (extra locked dependencies) |
+| Front end | JavaScript modules, CSS custom properties | Eight pages, no build step, works offline | React or Vue with a bundler (needs Node, a second lockfile) |
+| Charts | Hand-written SVG, redrawn at the real container width | Line, histogram, scatter, column and gauge charts with readable text on phones | Chart.js or D3 (external code to pin and review) |
+| Jobs | Threads, with the engine's process pool for the heavy work | Batches, verification and benchmarks with progress | Celery or RQ (needs a broker) |
+| Typography | System font stacks | Offline, no font files | Web fonts (licence, size, network) |
+
 ## Development dependencies
 
 | Component | Purpose |
@@ -23,6 +33,7 @@ Versions below are the ones pinned in `requirements.lock`. The lock file is the 
 | hypothesis | Property-based tests |
 | QuantLib (Python bindings) | Independent reference for day counts, schedules and bond prices. Used in tests only. The engine does not import it. |
 | ruff | Linting and import ordering |
+| Playwright (optional, not in the lock files) | Browser checks run by `scripts/ui_check.py` |
 | mypy | Static type checking in strict mode |
 
 ## Platform

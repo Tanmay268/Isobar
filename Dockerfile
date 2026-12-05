@@ -2,6 +2,7 @@
 #
 # Targets:
 #   runtime (default, last stage)  runs the sample workload: `docker run --rm isobar`
+#                                  starts the dashboard:      `docker run --rm -p 8765:8765 isobar serve --host 0.0.0.0`
 #   test                           runs the test suite:       `docker run --rm isobar-test`
 #
 # The base image is pinned by digest (python:3.12-slim, Python 3.12.16 at the time of pinning).
@@ -45,8 +46,12 @@ COPY --from=deps-runtime /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 COPY src ./src
 COPY data ./data
+COPY docs ./docs
+COPY bench ./bench
+COPY README.md ./
 RUN useradd --create-home --uid 10001 isobar && mkdir /out && chown isobar /out
 USER isobar
+EXPOSE 8765
 VOLUME ["/out"]
 ENTRYPOINT ["python", "-m", "isobar"]
 CMD ["demo", "--out-dir", "/out"]

@@ -71,6 +71,39 @@ uv pip install --python .venv/bin/python -e ".[dev]"      # Windows: .venv/Scrip
 python -m isobar demo
 ```
 
+## Explore it in a browser
+
+The dashboard shows every feature with live results. It runs the same engine as the command line.
+
+```bash
+make ui                                   # container, then open http://localhost:8765
+python -m isobar serve --open             # local Python
+docker run --rm -p 8765:8765 isobar serve --host 0.0.0.0
+```
+
+![Overview with a live price-yield curve and the error-bound gauge](docs/images/dashboard-overview.png)
+
+| Page | What you can do |
+|---|---|
+| Overview | See the sample bond priced live, with its price-yield curve and the guaranteed numerical error. |
+| Price a bond | Enter any term sheet or load an example. See the price, a five-step account of how it was reached, cash flows, the schedule with moved dates marked, a sensitivity slider, yields to call and put, the discount curve and the certificate with a receipt you can download. |
+| Batch | Price a sample file, generated bonds or your own upload. See distributions, rejected rows with reasons, a sortable and filterable table, downloads and a check that worker count does not change the output. |
+| Verify | Run the self-checks live and see the error bound tested against a 120-bit reference, plus the stored large run and the QuantLib schedule matrix. |
+| Benchmarks | Read the stored measurements or run a quick benchmark on your machine. |
+| Elasticity | Estimate demand elasticity with a bootstrap interval from generated or uploaded data. |
+| Conventions | Compare day counts and see how business-day rules move a date on a calendar. |
+| Documents | Read the project documents in place. |
+
+![Price page with the five-step account and the error-bound gauge](docs/images/dashboard-price.png)
+
+![Batch distributions](docs/images/dashboard-batch.png)
+
+The pages are responsive. On a phone the navigation moves to a bottom bar and charts redraw at the screen width.
+
+![Price results on a phone](docs/images/dashboard-mobile.png)
+
+The server listens on localhost by default and loads nothing from the internet. The pages and the HTTP API are described in `docs/API_DOCUMENTATION.md`.
+
 ## Use it
 
 Price one bond and write a receipt:
@@ -88,7 +121,7 @@ python -m isobar batch data/sample_termsheets.jsonl --out out/results.jsonl --wo
 python -m isobar batch bonds.csv --out out/results.csv --rates-percent --date-format %d/%m/%Y
 ```
 
-Other commands: `verify`, `bench`, `elasticity`, `schema`. The Python API is described in `docs/API_DOCUMENTATION.md`.
+Other commands: `verify`, `bench`, `elasticity`, `schema`, `serve`. The Python API is described in `docs/API_DOCUMENTATION.md`.
 
 A term sheet is a JSON object. A minimal one:
 
@@ -145,10 +178,11 @@ Dockerfile, Makefile          container build and tasks
 requirements.lock             hash-pinned runtime dependencies
 requirements-dev.lock         hash-pinned development dependencies
 src/isobar/                   the engine
+src/isobar/web/               the dashboard: server, API, jobs and the static front end
 tests/                        unit, invariant, oracle, conformance and stress tests
 data/                         sample bond, term sheets, curve, demand data, calendars, JSON Schema
 bench/                        benchmark and validation results
-scripts/                      sample data and validation scripts
+scripts/                      sample data, validation, stress and browser-check scripts
 docs/                         project documentation
 ```
 
@@ -173,4 +207,5 @@ docs/                         project documentation
 - Option exercise dates must be coupon dates. Floating-rate bonds are not supported.
 - 30/360 day counts with business-day adjusted payment dates match QuantLib on at least 95% of random bonds, not all (R-02).
 - The demand-elasticity output is a statistical estimate with a confidence interval. It is separate from the error-bounded prices.
+- The dashboard uses Python's threading HTTP server. It is meant for one local user or a few reviewers, not for the public internet, and keeps only the last 12 job results in memory.
 - The GitHub Actions workflow in `.github/workflows/ci.yml` has not been run from this environment.

@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import orjson
@@ -33,6 +34,7 @@ class CheckResult:
     passed: bool
     detail: str
     seconds: float = 0.0
+    data: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -45,6 +47,8 @@ class BoundReport:
     p99_ratio: float = 0.0
     median_ratio: float = 0.0
     ratios: list[float] = field(default_factory=list, repr=False)
+    hist_counts: list[int] = field(default_factory=list)
+    hist_edges: list[float] = field(default_factory=list)
 
 
 YIELD_BANDS = ((-0.3, 0.0), (0.0, 0.2), (0.2, 3.0))
@@ -101,6 +105,9 @@ def validate_bound(
         report.max_ratio = float(ratios.max())
         report.p99_ratio = float(np.quantile(ratios, 0.99))
         report.median_ratio = float(np.median(ratios))
+        counts, edges = np.histogram(np.minimum(ratios, 1.2), bins=24, range=(0.0, 1.2))
+        report.hist_counts = [int(c) for c in counts]
+        report.hist_edges = [float(e) for e in edges]
     return report
 
 
@@ -117,7 +124,13 @@ def check_determinism(n: int = 1200, workers: tuple[int, ...] = (1, 2, 4)) -> Ch
     digests = {w: price_lines(RowParser("jsonl"), lines, workers=w, chunk=211).digest() for w in workers}
     same = len(set(digests.values())) == 1
     detail = f"{n} bonds, workers {list(workers)}, digest {next(iter(digests.values()))[:16]}"
-    return CheckResult("determinism across worker counts (I6)", same, detail, time.perf_counter() - t0)
+    return CheckResult(
+        "determinism across worker counts (I6)",
+        same,
+        detail,
+        time.perf_counter() - t0,
+        {"digests": {str(w): d for w, d in digests.items()}},
+    )
 
 
 def check_batch_independence(n: int = 300) -> CheckResult:
@@ -183,7 +196,16 @@ def check_bound(comparisons: int, workers: int = 1) -> CheckResult:
         f"{rep.compared} comparisons, {rep.violations} violations, error/bound max "
         f"{rep.max_ratio:.3f}, p99 {rep.p99_ratio:.3f}, median {rep.median_ratio:.3f}"
     )
-    return CheckResult("error bound against the oracle (I8)", passed, detail, time.perf_counter() - t0)
+    data = {
+        "compared": rep.compared,
+        "violations": rep.violations,
+        "max_ratio": rep.max_ratio,
+        "p99_ratio": rep.p99_ratio,
+        "median_ratio": rep.median_ratio,
+        "hist_counts": rep.hist_counts,
+        "hist_edges": rep.hist_edges,
+    }
+    return CheckResult("error bound against the oracle (I8)", passed, detail, time.perf_counter() - t0, data)
 
 
 def run_checks(
