@@ -67,7 +67,12 @@ def _memory_gb() -> str:
 
         st = Status()
         st.length = ctypes.sizeof(Status)
-        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+        # windll exists only on Windows. Looking it up by name keeps type checking identical on
+        # every platform.
+        windll = getattr(ctypes, "windll", None)
+        if windll is None:
+            return "unknown"
+        windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
         return f"{st.total / 1024**3:.1f}"
     except (AttributeError, OSError):
         return "unknown"
