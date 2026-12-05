@@ -13,7 +13,7 @@ Versions below are the ones pinned in `requirements.lock`. The lock file is the 
 | Reference math | mpmath | Arbitrary-precision oracle used by `isobar verify` | decimal (no transcendental functions) |
 | CLI | argparse | Command-line interface | click, typer (extra dependencies) |
 | Hashing | hashlib (SHA-256) | Receipt hashes | None |
-| Parallelism | concurrent.futures.ProcessPoolExecutor | Batch pricing across processes | Threads (GIL), Dask or Ray (unneeded) |
+| Parallelism | concurrent.futures.ProcessPoolExecutor | Batch pricing across processes, with a bounded window of chunks in flight | Threads (GIL), Dask or Ray (unneeded) |
 
 ## Development dependencies
 

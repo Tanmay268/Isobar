@@ -78,6 +78,7 @@ class Results:
     message: list[str]
     cols: dict[str, NDArray[Any]] = field(default_factory=dict)
     ids: list[str] = field(default_factory=list)
+    rows: NDArray[np.int64] = field(default_factory=lambda: np.zeros(0, dtype=np.int64))
 
     @staticmethod
     def empty(n: int) -> Results:
@@ -88,7 +89,15 @@ class Results:
             cols[name] = np.zeros(n, dtype=np.int64)
         for name in BOOL_COLUMNS:
             cols[name] = np.zeros(n, dtype=bool)
-        return Results(n, np.zeros(n, dtype=np.int8), np.zeros(n, dtype=np.int8), [""] * n, cols, [""] * n)
+        return Results(
+            n,
+            np.zeros(n, dtype=np.int8),
+            np.zeros(n, dtype=np.int8),
+            [""] * n,
+            cols,
+            [""] * n,
+            np.arange(1, n + 1, dtype=np.int64),
+        )
 
     @staticmethod
     def concat(parts: Sequence[Results]) -> Results:
@@ -99,20 +108,49 @@ class Results:
         out.solver_status = np.concatenate([p.solver_status for p in parts]) if parts else out.solver_status
         out.message = [m for p in parts for m in p.message]
         out.ids = [i for p in parts for i in p.ids]
+        out.rows = np.concatenate([p.rows for p in parts]) if parts else out.rows
         for name in out.cols:
             out.cols[name] = np.concatenate([p.cols[name] for p in parts])
         return out
 
     def digest(self) -> str:
-        """SHA-256 over the engine version and every output column in a fixed order."""
-        h = hashlib.sha256()
-        h.update(__version__.encode())
-        h.update(self.status.tobytes())
-        h.update(self.solver_status.tobytes())
-        for name in (*FLOAT_COLUMNS, *INT_COLUMNS, *BOOL_COLUMNS):
-            h.update(self.cols[name].tobytes())
-        h.update("\n".join(self.message).encode())
-        return h.hexdigest()
+        """SHA-256 over the engine version and every output column, independent of chunking."""
+        acc = DigestAccumulator()
+        acc.update(self)
+        return acc.hexdigest()
+
+
+class DigestAccumulator:
+    """Computes `Results.digest` incrementally, so large runs need not hold all results.
+
+    One hash runs per column over the bytes of that column in row order. Hashing a column in
+    pieces gives the same value as hashing it whole, so the digest does not depend on how the rows
+    were split into chunks.
+    """
+
+    def __init__(self) -> None:
+        self._status = hashlib.sha256()
+        self._solver = hashlib.sha256()
+        self._cols = {name: hashlib.sha256() for name in (*FLOAT_COLUMNS, *INT_COLUMNS, *BOOL_COLUMNS)}
+        self._messages = hashlib.sha256()
+
+    def update(self, res: Results) -> None:
+        self._status.update(res.status.tobytes())
+        self._solver.update(res.solver_status.tobytes())
+        for name, h in self._cols.items():
+            h.update(res.cols[name].tobytes())
+        for m in res.message:
+            self._messages.update(m.encode() + b"\x00")
+
+    def hexdigest(self) -> str:
+        final = hashlib.sha256()
+        final.update(__version__.encode() + b"|")
+        final.update(self._status.digest())
+        final.update(self._solver.digest())
+        for h in self._cols.values():
+            final.update(h.digest())
+        final.update(self._messages.digest())
+        return final.hexdigest()
 
 
 def _set(res: Results, pos: NDArray[np.int64], **arrays: NDArray[Any]) -> None:
@@ -318,14 +356,14 @@ def _price_options(
         res.cols[f"has_{name}"][p[b]] = True
 
 
-def results_to_records(res: Results, first_row: int = 1) -> list[dict[str, Any]]:
+def results_to_records(res: Results) -> list[dict[str, Any]]:
     """Convert results to JSON-ready dictionaries. Failed rows carry no numbers, never NaN."""
     out: list[dict[str, Any]] = []
     c = res.cols
     for i in range(res.n):
         rec: dict[str, Any] = {
             "id": res.ids[i],
-            "row": first_row + i,
+            "row": int(res.rows[i]),
             "status": "ok" if res.status[i] == ROW_OK else "error",
             "message": res.message[i],
         }

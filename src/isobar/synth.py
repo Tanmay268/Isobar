@@ -47,8 +47,9 @@ def random_term_sheet(
 ) -> TermSheet:
     """Return one valid random term sheet. Retries until the schedule compiles."""
     while True:
-        ts = _draw(rng, options, exotic, max_years)
         try:
+            # _draw compiles intermediate schedules too, so it belongs inside the try block.
+            ts = _draw(rng, options, exotic, max_years)
             compile_term_sheet(ts)
         except ScheduleError:
             continue

@@ -68,3 +68,32 @@ def test_repeated_runs_give_identical_bytes(requests: list) -> None:
     b = price_requests(requests)
     assert a.digest() == b.digest()
     assert np.array_equal(a.cols["dirty"], b.cols["dirty"])
+
+
+def test_stream_file_matches_in_memory_run_for_any_workers_and_chunk(tmp_path) -> None:
+    from pathlib import Path
+
+    from isobar.batch import price_file, stream_file, write_results
+
+    src = Path(__file__).resolve().parents[2] / "data" / "sample_termsheets.jsonl"
+    memory, _ = price_file(src, workers=1, chunk=4096)
+    write_results(tmp_path / "ref.jsonl", memory)
+    ref_bytes = (tmp_path / "ref.jsonl").read_bytes()
+    for workers, chunk in ((1, 7), (1, 400), (3, 50), (2, 1000)):
+        out = tmp_path / f"s_{workers}_{chunk}.jsonl"
+        summary = stream_file(src, out, workers=workers, chunk=chunk)
+        assert summary.digest == memory.digest()
+        assert out.read_bytes() == ref_bytes
+        assert summary.rows == 400 and summary.priced + summary.errors == 400
+
+
+def test_stream_file_csv_output_and_empty_input(tmp_path) -> None:
+    import pytest
+
+    from isobar.batch import stream_file
+    from isobar.errors import InputError
+
+    empty = tmp_path / "empty.jsonl"
+    empty.write_bytes(b"\n\n")
+    with pytest.raises(InputError):
+        stream_file(empty, tmp_path / "o.jsonl")

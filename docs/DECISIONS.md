@@ -54,6 +54,8 @@ Decision: Level 1 produces a date skeleton (dates, accrual fractions, principal 
 
 Reasoning: Date generation is the slowest part in Python. Many bonds share a skeleton and differ only in coupon rate.
 
+Consequences: The cache holds at most 20,000 skeletons per process, which bounds memory at about 1 GB in the worst case (30-year monthly bonds, 40 KB each). The limit can be changed with the environment variable `ISOBAR_SKELETON_CACHE`.
+
 ## D-06: Calendar support limited to data files
 
 Date: 2026-12-05. Status: accepted.
@@ -89,6 +91,18 @@ Date: 2026-12-05. Status: accepted.
 Decision: Clean price, dirty price and accrued interest are quoted per 100 of the principal outstanding at settlement. The outstanding fraction of the original face is reported next to them. The kernel computes present values per 100 of the original face, and `kernel.quote` converts.
 
 Reasoning: This is the market convention for amortizing bonds and the one QuantLib uses. It makes no difference for bonds that do not amortize.
+
+## D-11: Streaming batch with an incremental digest
+
+Date: 2026-12-05. Status: accepted.
+
+Context: `price_file` reads the whole input and keeps every result in memory. A file of ten million bonds would need several gigabytes.
+
+Decision: `batch.stream_file` reads the input lazily, keeps at most three chunks per worker in flight, and writes records in input order as chunks complete. `engine.DigestAccumulator` computes the output digest with one SHA-256 stream per result column. Hashing a column in pieces equals hashing it whole, so the digest is identical to `Results.digest()` and does not depend on the chunk size.
+
+Alternatives: Hash each chunk and combine the chunk hashes. This is simpler but makes the digest depend on the chunk size, which breaks invariant I14.
+
+Consequences: `isobar batch` uses the streaming path. `price_file` and `price_lines` remain for API use and tests. The `row` field counts non-empty input lines, including the CSV header.
 
 ## D-10: Explicit next-to-last date generates the schedule backward from that date
 

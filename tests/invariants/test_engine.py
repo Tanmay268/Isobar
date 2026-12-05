@@ -128,3 +128,15 @@ def test_spread_quote_without_curve_is_an_error_not_a_crash() -> None:
 def test_unreachable_price_gives_solver_failure_message() -> None:
     out = price_requests([req(sheet(maturity_date=dt.date(2026, 1, 15)), clean_price=1e9)])
     assert out.status[0] == 2 and out.message[0].startswith("solver:")
+
+
+def test_trade_date_settles_after_business_day_lag() -> None:
+    ts = sheet(calendar="weekends", settlement_lag=2, bdc=B.FOLLOWING)
+    friday = dt.date(2025, 4, 4)
+    by_trade = price_requests(
+        [PricingRequest(termsheet=ts, quote=Quote(trade_date=friday, **{"yield": 0.065}))]
+    )
+    assert by_trade.status[0] == ROW_OK
+    assert D.days_to_iso(int(by_trade.cols["settle"][0])) == "2025-04-08"  # Friday plus two business days
+    direct = price_requests([req(ts, "2025-04-08", **{"yield": 0.065})])
+    assert by_trade.cols["dirty"][0] == direct.cols["dirty"][0]

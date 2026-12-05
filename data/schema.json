@@ -1,0 +1,401 @@
+{
+  "accepted_column_names": [
+    "id",
+    "face",
+    "coupon_type",
+    "coupon_rate",
+    "coupon_steps",
+    "frequency",
+    "day_count",
+    "bdc",
+    "calendar",
+    "issue_date",
+    "maturity_date",
+    "first_coupon_date",
+    "next_to_last_date",
+    "stub",
+    "direction",
+    "end_of_month",
+    "accrual_adjusted",
+    "ex_coupon_days",
+    "settlement_lag",
+    "redemption",
+    "amortization",
+    "calls",
+    "puts",
+    "settlement_date",
+    "trade_date",
+    "yield",
+    "clean_price",
+    "dirty_price",
+    "spread"
+  ],
+  "quote": {
+    "additionalProperties": false,
+    "description": "Market input for one bond: a settlement (or trade) date and exactly one price quantity.",
+    "properties": {
+      "clean_price": {
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Clean Price"
+      },
+      "dirty_price": {
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Dirty Price"
+      },
+      "settlement_date": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Settlement Date"
+      },
+      "spread": {
+        "anyOf": [
+          {
+            "exclusiveMaximum": 10.0,
+            "exclusiveMinimum": -1.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Spread"
+      },
+      "trade_date": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Trade Date"
+      },
+      "yield": {
+        "anyOf": [
+          {
+            "exclusiveMaximum": 10.0,
+            "exclusiveMinimum": -1.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Yield"
+      }
+    },
+    "title": "Quote",
+    "type": "object"
+  },
+  "termsheet": {
+    "$defs": {
+      "Amortization": {
+        "additionalProperties": false,
+        "description": "Principal repaid on a coupon date, as a fraction of the original face value.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "fraction": {
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fraction",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "fraction"
+        ],
+        "title": "Amortization",
+        "type": "object"
+      },
+      "BusinessDayConvention": {
+        "description": "Rules for moving a date that falls on a non-business day.",
+        "enum": [
+          "following",
+          "modified_following",
+          "preceding",
+          "modified_preceding",
+          "unadjusted"
+        ],
+        "title": "BusinessDayConvention",
+        "type": "string"
+      },
+      "CouponStep": {
+        "additionalProperties": false,
+        "description": "A coupon rate that applies to accrual periods starting on or after from_date.",
+        "properties": {
+          "from_date": {
+            "format": "date",
+            "title": "From Date",
+            "type": "string"
+          },
+          "rate": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Rate",
+            "type": "number"
+          }
+        },
+        "required": [
+          "from_date",
+          "rate"
+        ],
+        "title": "CouponStep",
+        "type": "object"
+      },
+      "CouponType": {
+        "description": "How the coupon rate is specified.",
+        "enum": [
+          "fixed",
+          "zero",
+          "step_up"
+        ],
+        "title": "CouponType",
+        "type": "string"
+      },
+      "DayCount": {
+        "description": "Supported day-count conventions.",
+        "enum": [
+          "30/360US",
+          "30/360BB",
+          "30E/360",
+          "ACT/360",
+          "ACT/365F",
+          "ACT/ACT ISDA",
+          "ACT/ACT ICMA"
+        ],
+        "title": "DayCount",
+        "type": "string"
+      },
+      "Direction": {
+        "description": "Direction in which regular coupon dates are generated.",
+        "enum": [
+          "backward",
+          "forward"
+        ],
+        "title": "Direction",
+        "type": "string"
+      },
+      "OptionExercise": {
+        "additionalProperties": false,
+        "description": "A call or put date and the exercise price in percent of outstanding face value.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "price": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000.0,
+            "title": "Price",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "price"
+        ],
+        "title": "OptionExercise",
+        "type": "object"
+      },
+      "StubRule": {
+        "description": "Whether an irregular period is shorter or longer than a regular one.",
+        "enum": [
+          "short",
+          "long"
+        ],
+        "title": "StubRule",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Contractual description of one bond. All conventions are fields.",
+    "properties": {
+      "accrual_adjusted": {
+        "default": false,
+        "title": "Accrual Adjusted",
+        "type": "boolean"
+      },
+      "amortization": {
+        "items": {
+          "$ref": "#/$defs/Amortization"
+        },
+        "title": "Amortization",
+        "type": "array"
+      },
+      "bdc": {
+        "$ref": "#/$defs/BusinessDayConvention",
+        "default": "modified_following"
+      },
+      "calendar": {
+        "default": "weekends",
+        "title": "Calendar",
+        "type": "string"
+      },
+      "calls": {
+        "items": {
+          "$ref": "#/$defs/OptionExercise"
+        },
+        "title": "Calls",
+        "type": "array"
+      },
+      "coupon_rate": {
+        "default": 0.0,
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Coupon Rate",
+        "type": "number"
+      },
+      "coupon_steps": {
+        "items": {
+          "$ref": "#/$defs/CouponStep"
+        },
+        "title": "Coupon Steps",
+        "type": "array"
+      },
+      "coupon_type": {
+        "$ref": "#/$defs/CouponType",
+        "default": "fixed"
+      },
+      "day_count": {
+        "$ref": "#/$defs/DayCount"
+      },
+      "direction": {
+        "$ref": "#/$defs/Direction",
+        "default": "backward"
+      },
+      "end_of_month": {
+        "default": false,
+        "title": "End Of Month",
+        "type": "boolean"
+      },
+      "ex_coupon_days": {
+        "default": 0,
+        "maximum": 60,
+        "minimum": 0,
+        "title": "Ex Coupon Days",
+        "type": "integer"
+      },
+      "face": {
+        "default": 100.0,
+        "exclusiveMinimum": 0.0,
+        "title": "Face",
+        "type": "number"
+      },
+      "first_coupon_date": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "First Coupon Date"
+      },
+      "frequency": {
+        "default": 2,
+        "title": "Frequency",
+        "type": "integer"
+      },
+      "id": {
+        "default": "",
+        "title": "Id",
+        "type": "string"
+      },
+      "issue_date": {
+        "format": "date",
+        "title": "Issue Date",
+        "type": "string"
+      },
+      "maturity_date": {
+        "format": "date",
+        "title": "Maturity Date",
+        "type": "string"
+      },
+      "next_to_last_date": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next To Last Date"
+      },
+      "puts": {
+        "items": {
+          "$ref": "#/$defs/OptionExercise"
+        },
+        "title": "Puts",
+        "type": "array"
+      },
+      "redemption": {
+        "default": 100.0,
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000.0,
+        "title": "Redemption",
+        "type": "number"
+      },
+      "settlement_lag": {
+        "default": 0,
+        "maximum": 10,
+        "minimum": 0,
+        "title": "Settlement Lag",
+        "type": "integer"
+      },
+      "stub": {
+        "$ref": "#/$defs/StubRule",
+        "default": "short"
+      }
+    },
+    "required": [
+      "day_count",
+      "issue_date",
+      "maturity_date"
+    ],
+    "title": "TermSheet",
+    "type": "object"
+  }
+}

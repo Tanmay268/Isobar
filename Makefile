@@ -16,20 +16,20 @@ help:
 
 run:
 	docker build --target runtime -t $(IMAGE) .
-	mkdir -p "$(OUT)"
+	mkdir -p "$(OUT)" && chmod a+rwx "$(OUT)"
 	docker run --rm -v "$(OUT):/out" $(IMAGE)
 
 test:
 	docker build --target test -t $(IMAGE)-test .
 	docker run --rm $(IMAGE)-test
 
-verify: 
+verify:
 	docker build --target runtime -t $(IMAGE) .
 	docker run --rm $(IMAGE) verify
 
 bench:
 	docker build --target runtime -t $(IMAGE) .
-	mkdir -p "$(CURDIR)/bench"
+	mkdir -p "$(CURDIR)/bench" && chmod a+rwx "$(CURDIR)/bench"
 	docker run --rm -v "$(CURDIR)/bench:/out" $(IMAGE) bench --workers 4 --out /out/results.md
 
 run-local:

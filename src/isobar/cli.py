@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
-import io
 import json
 import os
 import sys
@@ -13,43 +11,14 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-import orjson
-
 from isobar import __version__
 from isobar.adapters import RowParser, known_columns, load_single
-from isobar.batch import price_file
+from isobar.batch import CSV_COLUMNS, stream_file
 from isobar.curve import Curve, load_curve
 from isobar.elasticity import estimate_demand_elasticity, load_demand_csv
-from isobar.engine import ROW_OK, Results, results_to_records
 from isobar.errors import InputError, IsobarError
 from isobar.receipt import build_receipt, render_html
 from isobar.termsheet import PricingRequest, Quote, TermSheet
-
-CSV_COLUMNS = (
-    "row",
-    "id",
-    "status",
-    "message",
-    "settlement_date",
-    "clean_price",
-    "dirty_price",
-    "accrued_interest",
-    "yield",
-    "outstanding_fraction",
-    "modified_duration",
-    "convexity",
-    "dv01",
-    "price_yield_elasticity",
-    "error_bound_dirty",
-    "error_bound_clean",
-    "z_spread",
-    "yield_to_worst",
-    "yield_to_worst_date",
-    "yield_to_best",
-    "yield_to_best_date",
-    "solver_iterations",
-    "solver_residual",
-)
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
@@ -122,22 +91,6 @@ def _curve(args: argparse.Namespace) -> Curve | None:
     return load_curve(args.curve, args.as_of, percent=args.rates_percent)
 
 
-def _write_records(path: Path, res: Results) -> None:
-    records = results_to_records(res)
-    if path.suffix.lower() == ".csv":
-        buf = io.StringIO()
-        writer = csv.writer(buf, lineterminator="\n")
-        writer.writerow(CSV_COLUMNS)
-        for rec in records:
-            writer.writerow(["" if rec.get(c) is None else rec.get(c) for c in CSV_COLUMNS])
-        path.write_text(buf.getvalue(), encoding="utf-8")
-        return
-    with path.open("wb") as fh:
-        for rec in records:
-            fh.write(orjson.dumps(rec))
-            fh.write(b"\n")
-
-
 def _ensure_parent(path: str | Path) -> Path:
     """Create the parent directory of an output path and return the path."""
     out = Path(path)
@@ -199,6 +152,12 @@ def cmd_price(args: argparse.Namespace) -> int:
         print(f"mod. duration    {r['modified_duration']:.6f}")
         print(f"convexity        {r['convexity']:.6f}")
         print(f"DV01 (per 100)   {r['dv01']:.8f}")
+        if r["z_spread"] is not None:
+            print(f"Z-spread         {r['z_spread'] * 1e4:.4f} bp")
+        if r["yield_to_worst"] is not None:
+            print(f"yield to worst   {r['yield_to_worst'] * 100:.8f}% on {r['yield_to_worst_date']}")
+        if r["yield_to_best"] is not None:
+            print(f"yield to best    {r['yield_to_best'] * 100:.8f}% on {r['yield_to_best_date']}")
         print(f"error bound      {r['error_bound_dirty']:.3e} (dirty price)")
         print(f"receipt hash     {receipt.hash}")
         if args.html:
@@ -208,17 +167,16 @@ def cmd_price(args: argparse.Namespace) -> int:
 
 def cmd_batch(args: argparse.Namespace) -> int:
     t0 = time.perf_counter()
-    res, ignored = price_file(
-        args.file, _curve(args), args.workers, args.chunk, args.rates_percent, args.date_format
+    out = _ensure_parent(args.out)
+    summary = stream_file(
+        args.file, out, _curve(args), args.workers, args.chunk, args.rates_percent, args.date_format
     )
     elapsed = time.perf_counter() - t0
-    _write_records(_ensure_parent(args.out), res)
-    ok = int((res.status == ROW_OK).sum())
-    print(f"rows {res.n}, priced {ok}, errors {res.n - ok}")
-    print(f"time {elapsed:.2f} s, {res.n / elapsed:,.0f} rows/s with {args.workers} worker(s)")
-    print(f"output digest {res.digest()}")
-    if ignored:
-        print(f"ignored columns: {', '.join(ignored)}")
+    print(f"rows {summary.rows}, priced {summary.priced}, errors {summary.errors}")
+    print(f"time {elapsed:.2f} s, {summary.rows / elapsed:,.0f} rows/s with {args.workers} worker(s)")
+    print(f"output digest {summary.digest}")
+    if summary.ignored_columns:
+        print(f"ignored columns: {', '.join(summary.ignored_columns)}")
     print(f"written {args.out}")
     return 0
 
@@ -301,6 +259,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except FileNotFoundError as err:
         print(f"file not found: {err.filename}", file=sys.stderr)
         return 2
+    except OSError as err:
+        print(f"file error: {err}", file=sys.stderr)
+        return 2
 
 
-__all__ = ["RowParser", "build_parser", "main"]
+__all__ = ["CSV_COLUMNS", "RowParser", "build_parser", "main"]

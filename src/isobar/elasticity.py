@@ -3,7 +3,9 @@
 The model is ln(Q) = a + e * ln(P) + noise, where e is the elasticity of the quantity demanded
 with respect to price. The estimate uses Huber regression (robust to outliers) and a percentile
 bootstrap for the confidence interval. Results depend on the sample, so they are reported with an
-interval and are never mixed with the error-bounded price outputs.
+interval and are never mixed with the error-bounded price outputs. The estimator uses NumPy
+reductions, so it is repeatable for a pinned NumPy version but is outside the cross-platform
+determinism guarantee of the pricing path.
 """
 
 from __future__ import annotations

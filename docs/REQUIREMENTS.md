@@ -12,28 +12,28 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 | FR-04 | The engine generates cash-flow schedules for fixed-rate, zero-coupon, step-up and amortizing bonds, with short or long first and last stubs and an end-of-month rule. | Done |
 | FR-05 | The engine computes clean price, accrued interest and dirty price from a yield, with ex-coupon handling. | Done |
 | FR-06 | The engine computes prices from a discount curve, with an optional parallel spread. | Done |
-| FR-07 | The engine solves yield from a clean or dirty price and solves Z-spread from a price and a curve. | Planned |
-| FR-08 | The engine reports modified duration, convexity, DV01 and price-yield elasticity computed by forward-mode differentiation. | Planned |
-| FR-09 | The engine supports call and put schedules and reports yield-to-worst for callable bonds and yield-to-best for puttable bonds. | Planned |
-| FR-10 | The engine estimates demand elasticity from price and quantity samples and reports a bootstrap confidence interval. | Planned |
-| FR-11 | Every price carries an error bound and a SHA-256 receipt hash. | Planned |
-| FR-12 | The engine prices batches in parallel. Output is identical for any worker count. | Planned |
-| FR-13 | The CLI provides `price`, `batch`, `verify`, `bench`, `elasticity` and `schema` commands. | Planned |
-| FR-14 | The CLI writes a single static HTML receipt for one bond. | Planned |
+| FR-07 | The engine solves yield from a clean or dirty price and solves Z-spread from a price and a curve. | Done |
+| FR-08 | The engine reports modified duration, convexity, DV01 and price-yield elasticity computed by forward-mode differentiation. | Done |
+| FR-09 | The engine supports call and put schedules and reports yield-to-worst for callable bonds and yield-to-best for puttable bonds. | Done |
+| FR-10 | The engine estimates demand elasticity from price and quantity samples and reports a bootstrap confidence interval. | Done |
+| FR-11 | Every price carries an error bound and a SHA-256 receipt hash. | Done |
+| FR-12 | The engine prices batches in parallel. Output is identical for any worker count. | Done |
+| FR-13 | The CLI provides `price`, `batch`, `verify`, `bench`, `elasticity` and `schema` commands. | Done |
+| FR-14 | The CLI writes a single static HTML receipt for one bond. | Done |
 | FR-15 | Input adapters read JSONL and CSV files with flexible column names and report the row and field of any error. | Done |
 
 ## Non-functional requirements
 
 | ID | Requirement | Status |
 |---|---|---|
-| NFR-01 | The same input produces the same output bytes on any worker count and on both Windows and Linux. | Planned |
+| NFR-01 | The same input produces the same output bytes on any worker count and on both Windows and Linux. | Done |
 | NFR-02 | The reported error bound is never smaller than the measured error against the arbitrary-precision oracle. | Planned |
 | NFR-03 | Prices match QuantLib to within 1e-9 per 100 face on all supported conventions that QuantLib also supports, with the documented exception R-02. | In progress |
 | NFR-04 | `make run` or `docker run` builds and runs the sample workload in under 3 minutes. | Planned |
-| NFR-05 | All dependencies are pinned with hashes. | Planned |
-| NFR-06 | Source code passes `ruff` and `mypy --strict`. | Planned |
-| NFR-07 | Malformed input never raises an unhandled exception and never produces NaN or infinity in output. | Planned |
-| NFR-08 | The engine does not call platform `exp`, `log` or `pow` in the pricing path. | Planned |
+| NFR-05 | All dependencies are pinned with hashes. | Done |
+| NFR-06 | Source code passes `ruff` and `mypy --strict`. | Done |
+| NFR-07 | Malformed input never raises an unhandled exception and never produces NaN or infinity in output. | Done |
+| NFR-08 | The engine does not call platform `exp`, `log` or `pow` in the pricing path. | Done |
 
 ## Invariants
 

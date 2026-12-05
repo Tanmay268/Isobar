@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --require-hashes --no-deps -r requirements-dev.lock
+      - name: Lint
+        run: .venv/bin/python -m ruff check src tests scripts
+      - name: Format check
+        run: .venv/bin/python -m ruff format --check src tests scripts
+      - name: Type check
+        run: PYTHONPATH=src .venv/bin/python -m mypy src
+      - name: Tests
+        run: PYTHONPATH=src .venv/bin/python -m pytest -m "not slow"
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the runtime image
+        run: docker build --target runtime -t isobar .
+      - name: Run the sample workload within the time limit
+        run: |
+          mkdir -p out
+          chmod 777 out
+          start=$(date +%s)
+          docker run --rm -v "$PWD/out:/out" isobar
+          end=$(date +%s)
+          echo "elapsed $((end - start)) s"
+          test $((end - start)) -lt 180
+      - name: Check determinism of the batch output across two container runs
+        run: |
+          a=$(docker run --rm isobar batch data/sample_termsheets.jsonl --out /tmp/a.jsonl --workers 1 | grep digest)
+          b=$(docker run --rm isobar batch data/sample_termsheets.jsonl --out /tmp/b.jsonl --workers 4 | grep digest)
+          echo "$a"; echo "$b"
+          test "$a" = "$b"

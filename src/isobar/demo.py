@@ -6,9 +6,8 @@ import time
 from pathlib import Path
 
 from isobar.adapters import load_single
-from isobar.batch import price_file
+from isobar.batch import price_file, write_results
 from isobar.bench import run_benchmarks
-from isobar.cli import _write_records
 from isobar.curve import load_curve
 from isobar.elasticity import estimate_demand_elasticity, load_demand_csv
 from isobar.engine import ROW_OK
@@ -58,7 +57,7 @@ def run_demo(out_dir: Path, workers: int) -> int:
     same = len(set(digests.values())) == 1
     print(f"identical output for all worker counts: {same}")
     ok = ok and same
-    _write_records(out_dir / "sample_results.jsonl", res)
+    write_results(out_dir / "sample_results.jsonl", res)
     print(f"written {out_dir / 'sample_results.jsonl'}")
 
     print("\n== 4. Demand elasticity (statistical estimate) ==")

@@ -12,3 +12,5 @@ dist/
 *.egg-info/
 out/
 *.tmp
+bench/*.log
+out/

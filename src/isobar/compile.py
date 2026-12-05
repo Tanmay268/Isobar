@@ -11,6 +11,7 @@ pricing kernel consumes.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -32,6 +33,11 @@ from isobar.errors import PricingError, ScheduleError
 from isobar.termsheet import CouponType, Direction, StubRule, TermSheet
 
 F64 = NDArray[np.float64]
+
+# Maximum number of cached skeletons per process. A skeleton for a 30-year monthly bond is about
+# 40 KB, so the default of 20,000 bounds the cache at under 1 GB in the worst case and at a few
+# tens of MB for typical semi-annual bonds. Override with ISOBAR_SKELETON_CACHE.
+_CACHE_SIZE = int(os.environ.get("ISOBAR_SKELETON_CACHE", "20000"))
 
 STATUS_OK = 0
 STATUS_MATURED = 1  # settlement on or after the last payment date
@@ -303,7 +309,7 @@ def _icma_refs(a: int, b: int, step: int, eom: bool, stub_kind: str) -> tuple[in
 # --- skeleton construction --------------------------------------------------------------------
 
 
-@lru_cache(maxsize=500_000)
+@lru_cache(maxsize=_CACHE_SIZE)
 def build_skeleton(key: SkeletonKey) -> Skeleton:
     """Level-1 compilation. Results are cached by key."""
     cal: Calendar = load_calendar(key.calendar)
