@@ -36,7 +36,7 @@ Last updated: 2026-12-05.
 
 - Phase 8: two-million comparison validation: 1,999,974 comparisons, no violations.
 - Phase 12: benchmarks in `bench/results.md`, one-million bond stress run in `bench/stress_1m.json`.
-- Phase 13: hardening, `ruff` and `mypy --strict` clean, 159 tests pass in the container.
+- Phase 13: hardening, `ruff` and `mypy --strict` clean, 171 tests pass in the container.
 - Phase 14: container run of the sample workload takes about 50 seconds, documents, README and SUBMISSION.
 
 ## Blocked

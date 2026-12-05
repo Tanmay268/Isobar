@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from multiprocessing import get_context
 from typing import Any
 
 import numpy as np
@@ -24,6 +25,10 @@ from isobar.kernel import dirty_from_yield, quote
 from isobar.oracle import prepare
 from isobar.synth import random_requests, random_term_sheet
 from isobar.termsheet import PricingRequest
+
+# Worker processes are started with spawn on every platform. Forking a multi-threaded process, as the
+# dashboard server is, can deadlock, and spawn keeps Windows and Linux behaviour identical.
+SPAWN = get_context("spawn")
 
 
 @dataclass
@@ -97,7 +102,7 @@ def validate_bound(
     if workers <= 1:
         results = [_bound_chunk(j) for j in jobs]
     else:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
+        with ProcessPoolExecutor(max_workers=workers, mp_context=SPAWN) as pool:
             results = list(pool.map(_bound_chunk, jobs))
     ratios = np.concatenate([r[2] for r in results]) if results else np.zeros(0)
     report = BoundReport(compared=sum(r[0] for r in results), violations=sum(r[1] for r in results))

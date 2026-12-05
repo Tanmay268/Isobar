@@ -25,7 +25,7 @@ docker build --target runtime -t isobar .
 docker run --rm -v "$PWD/out:/out" isobar
 ```
 
-The run takes about 50 seconds after the image is built. It prints the results of five steps and writes `out/receipt.html`, `out/sample_results.jsonl` and `out/bench_quick.md`.
+The run takes about a minute after the image is built. It prints the results of five steps and writes `out/receipt.html`, `out/sample_results.jsonl` and `out/bench_quick.md`.
 
 ### Expected output
 
@@ -42,8 +42,8 @@ error bound 2.18e-13, receipt hash fceede43a2549181
 written /out/receipt.html
 
 == 3. Batch of sample term sheets ==
-workers 1: 400 rows, 398 priced, 2 rejected, 325 rows/s, digest 188023611434fb89
-workers 8: 400 rows, 398 priced, 2 rejected, 1,482 rows/s, digest 188023611434fb89
+workers 1: 400 rows, 398 priced, 2 rejected, 356 rows/s, digest 188023611434fb89
+workers 8: 400 rows, 398 priced, 2 rejected, 268 rows/s, digest 188023611434fb89
 identical output for all worker counts: True
 written /out/sample_results.jsonl
 
@@ -51,14 +51,16 @@ written /out/sample_results.jsonl
 elasticity -1.349, 95% interval [-1.787, -0.919] from 240 samples
 
 == 5. Benchmark (quick) ==
-| Reprice at new yields, price and error bound (cached schedules) | 107,986 [105,384, 110,326] |
-| Reprice, price only, no error bound | 151,052 [147,748, 156,623] |
-| Reprice with duration and convexity (order-2 jets) | 55,263 [53,202, 56,816] |
-| 1 | 5,933 [5,824, 6,042] | 1.00x | `ed1273fa04cd4901` |
+| Reprice at new yields, price and error bound (cached schedules) | 63,680 [34,909, 78,552] |
+| Reprice, price only, no error bound | 169,678 [163,061, 171,496] |
+| Reprice with duration and convexity (order-2 jets) | 59,600 [40,396, 63,439] |
+| 1 | 5,048 [4,582, 5,515] | 1.00x | `ed1273fa04cd4901` |
 | p50 | p95 | p99 | p99.9 |
 written /out/bench_quick.md
 
-Total time 47.8 s. All checks passed.
+To explore every feature in a browser, run: make ui   (then open http://localhost:8765)
+
+Total time 68.4 s. All checks passed.
 ```
 
 Timings and throughput depend on the machine.

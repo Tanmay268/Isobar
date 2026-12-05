@@ -35,6 +35,7 @@ ENV PATH=/opt/venv/bin:$PATH
 COPY pyproject.toml README.md ./
 COPY src ./src
 COPY data ./data
+COPY docs ./docs
 COPY tests ./tests
 COPY scripts ./scripts
 COPY bench ./bench

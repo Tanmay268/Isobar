@@ -16,6 +16,7 @@ from collections import deque
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass, field
+from multiprocessing import get_context
 from pathlib import Path
 from types import TracebackType
 from typing import IO
@@ -28,6 +29,10 @@ from isobar.curve import Curve
 from isobar.engine import ROW_OK, DigestAccumulator, Results, price_requests, results_to_records
 from isobar.errors import InputError
 from isobar.termsheet import PricingRequest
+
+# Worker processes are started with spawn on every platform. Forking a multi-threaded process, as the
+# dashboard server is, can deadlock, and spawn keeps Windows and Linux behaviour identical.
+SPAWN = get_context("spawn")
 
 DEFAULT_CHUNK = 4096
 
@@ -106,7 +111,7 @@ def price_lines(
         return Results.empty(0)
     if workers <= 1 or len(jobs) == 1:
         return Results.concat([run_chunk(j) for j in jobs])
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with ProcessPoolExecutor(max_workers=workers, mp_context=SPAWN) as pool:
         return Results.concat(list(pool.map(run_chunk, jobs)))
 
 
@@ -122,7 +127,7 @@ def price_requests_parallel(
         return Results.empty(0)
     if workers <= 1 or len(parts) == 1:
         return Results.concat([price_requests(p, curve) for p in parts])
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with ProcessPoolExecutor(max_workers=workers, mp_context=SPAWN) as pool:
         futures = [pool.submit(price_requests, p, curve) for p in parts]
         return Results.concat([f.result() for f in futures])
 
@@ -285,7 +290,7 @@ def stream_file(
         else:
             window = 3 * workers
             pending: deque[Future[Results]] = deque()
-            with ProcessPoolExecutor(max_workers=workers) as pool:
+            with ProcessPoolExecutor(max_workers=workers, mp_context=SPAWN) as pool:
                 for job in jobs():
                     pending.append(pool.submit(run_chunk, job))
                     if len(pending) >= window:

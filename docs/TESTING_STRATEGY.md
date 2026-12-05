@@ -100,7 +100,7 @@ Defects that this validation found are B-05 to B-09 in `BUGS_AND_ISSUES.md`. A 6
 ## Running the tests
 
 ```bash
-python -m pytest -m "not slow"     # about 92 in the container s, 159 tests
+python -m pytest -m "not slow"     # about 2 minutes in the container, 171 tests
 python -m pytest                    # adds the long runs
 python -m isobar verify             # self-check
 python -m isobar verify --deep --workers 8
