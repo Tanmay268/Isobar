@@ -6,9 +6,9 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 
 | ID | Requirement | Status |
 |---|---|---|
-| FR-01 | The engine accepts a term sheet as JSON and validates it. Invalid input returns a typed error that names the field. | Planned |
-| FR-02 | The engine supports these day counts: 30/360 US, 30/360 Bond Basis, 30E/360, ACT/360, ACT/365F, ACT/ACT ISDA, ACT/ACT ICMA. | Planned |
-| FR-03 | The engine supports business-day conventions Following, Modified Following, Preceding, Modified Preceding and Unadjusted, with holiday calendars loaded from JSON files. | Planned |
+| FR-01 | The engine accepts a term sheet as JSON and validates it. Invalid input returns a typed error that names the field. | Done |
+| FR-02 | The engine supports these day counts: 30/360 US, 30/360 Bond Basis, 30E/360, ACT/360, ACT/365F, ACT/ACT ISDA, ACT/ACT ICMA. | Done |
+| FR-03 | The engine supports business-day conventions Following, Modified Following, Preceding, Modified Preceding and Unadjusted, with holiday calendars loaded from JSON files. | Done |
 | FR-04 | The engine generates cash-flow schedules for fixed-rate, zero-coupon, step-up and amortizing bonds, with short or long first and last stubs and an end-of-month rule. | Planned |
 | FR-05 | The engine computes clean price, accrued interest and dirty price from a yield, with ex-coupon handling. | Planned |
 | FR-06 | The engine computes prices from a discount curve, with an optional parallel spread. | Planned |
@@ -20,7 +20,7 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 | FR-12 | The engine prices batches in parallel. Output is identical for any worker count. | Planned |
 | FR-13 | The CLI provides `price`, `batch`, `verify`, `bench`, `elasticity` and `schema` commands. | Planned |
 | FR-14 | The CLI writes a single static HTML receipt for one bond. | Planned |
-| FR-15 | Input adapters read JSONL and CSV files with flexible column names and report the row and field of any error. | Planned |
+| FR-15 | Input adapters read JSONL and CSV files with flexible column names and report the row and field of any error. | Done |
 
 ## Non-functional requirements
 

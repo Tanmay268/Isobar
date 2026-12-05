@@ -5,16 +5,16 @@ Last updated: 2026-12-05.
 ## Done
 
 - Phase 0: repository scaffold, virtual environment, base documents.
+- Phase 1: integer date arithmetic and day counts. One million random date pairs per convention (six conventions) match QuantLib.
+- Phase 2: calendars, business-day conventions and business-day advance. Match QuantLib on a custom holiday set.
+- Phase 3: term sheet models, validation and input adapters. 100,000 fuzzed documents produce no unhandled exception.
 
 ## In progress
 
-- Phase 1: integer date arithmetic and day counts.
+- Phase 4: schedule compiler.
 
 ## Pending
 
-- Phase 2: calendars and business-day conventions.
-- Phase 3: term sheet models, validation, adapters.
-- Phase 4: schedule compiler.
 - Phase 5: deterministic math, certification, pricing kernel.
 - Phase 6: solver and derivatives.
 - Phase 7: callable and puttable bonds.
