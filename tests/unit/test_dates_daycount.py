@@ -115,9 +115,19 @@ def test_act_act_icma_regular_period_is_one_over_freq() -> None:
 
 
 def test_act_act_icma_parity_with_quantlib_reference_period() -> None:
-    counter = ql.ActualActual(ql.ActualActual.ISMA, ql.Schedule(
-        ql.Date(15, 1, 2020), ql.Date(15, 1, 2040), ql.Period(ql.Semiannual),
-        ql.NullCalendar(), ql.Unadjusted, ql.Unadjusted, ql.DateGeneration.Backward, False))
+    counter = ql.ActualActual(
+        ql.ActualActual.ISMA,
+        ql.Schedule(
+            ql.Date(15, 1, 2020),
+            ql.Date(15, 1, 2040),
+            ql.Period(ql.Semiannual),
+            ql.NullCalendar(),
+            ql.Unadjusted,
+            ql.Unadjusted,
+            ql.DateGeneration.Backward,
+            False,
+        ),
+    )
     starts = D.date_to_days(dt.date(2024, 1, 15))
     ends = D.date_to_days(dt.date(2024, 7, 15))
     for offset in (0, 1, 30, 100, 181):

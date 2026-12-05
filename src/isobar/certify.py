@@ -26,6 +26,12 @@ K_TERM = 8.0
 # exp(arg) grows with |arg| because arg is amplified by the exponential.
 K_ARG = 16.0
 
+# The exponent of a flow is a sum and difference of year fractions of order one (the first period
+# minus the accrued part, plus whole periods). Its absolute error does not shrink when the result is
+# small, for example when settlement is just before a coupon date. This offset, in periods, is added
+# to |arg| / |r| so that the bound covers that absolute error.
+EXPONENT_OFFSET_ERROR = 4.0
+
 SAFETY = 1.000001
 
 
@@ -63,7 +69,8 @@ def price_error_bound(terms: F64, args: F64, total: F64) -> F64:
     """
     abs_terms = np.abs(terms)
     weighted = abs_terms * (K_TERM + K_ARG * np.abs(args))
-    n = terms.shape[0]
+    # Count only the terms that are present, so the bound does not depend on batch padding.
+    n = np.count_nonzero(terms, axis=0)
     per_term = U * sequential_sum(weighted)
     summation = 2.0 * U * np.abs(total) + n * U * U * sequential_sum(abs_terms)
     bound: F64 = (per_term + summation) * SAFETY

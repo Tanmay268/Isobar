@@ -109,5 +109,4 @@ def load_curve(path: str | Path, as_of: str | None = None, percent: bool = False
         except (ValueError, IndexError) as exc:
             raise InputError(f"cannot read curve row: {exc}", n) from exc
     kind = "df" if df_col is not None else "zero"
-    return curve_from_points(iso_to_days(as_of_text), np.array(days, dtype=np.int64),
-                             np.array(vals), kind)
+    return curve_from_points(iso_to_days(as_of_text), np.array(days, dtype=np.int64), np.array(vals), kind)

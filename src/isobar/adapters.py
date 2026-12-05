@@ -287,9 +287,7 @@ def make_csv_parser(
         if canon == "":
             ignored.append(original)
         elif canon in seen:
-            raise InputError(
-                f"columns {seen[canon]!r} and {original!r} both map to {canon!r}", 0, canon
-            )
+            raise InputError(f"columns {seen[canon]!r} and {original!r} both map to {canon!r}", 0, canon)
         else:
             seen[canon] = original
         canon_per_column.append(canon)

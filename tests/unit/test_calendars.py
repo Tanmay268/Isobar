@@ -70,10 +70,7 @@ def test_business_day_advance_matches_quantlib() -> None:
         got = cal.add_business_days(z, n)
         for i in range(len(z)):
             start = _ql_date(int(z[i]))
-            if n == 0:
-                want = start
-            else:
-                want = qcal.advance(start, n, ql.Days)
+            want = start if n == 0 else qcal.advance(start, n, ql.Days)
             if n == 0:
                 # Engine returns the date unchanged for n = 0, matching a zero-day advance.
                 assert _ql_date(int(got[i])) == want

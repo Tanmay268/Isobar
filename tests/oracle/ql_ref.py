@@ -7,7 +7,7 @@ import QuantLib as ql
 from isobar import dates as D
 from isobar.calendars import BusinessDayConvention as B
 from isobar.daycount import DayCount
-from isobar.termsheet import CouponType, Direction, StubRule, TermSheet
+from isobar.termsheet import CouponType, Direction, TermSheet
 
 QL_BDC = {
     B.FOLLOWING: ql.Following,
@@ -46,8 +46,16 @@ def ql_schedule(ts: TermSheet) -> ql.Schedule:
     first = qd(D.date_to_days(ts.first_coupon_date)) if ts.first_coupon_date else ql.Date()
     ntl = qd(D.date_to_days(ts.next_to_last_date)) if ts.next_to_last_date else ql.Date()
     return ql.Schedule(
-        qd(D.date_to_days(ts.issue_date)), qd(D.date_to_days(ts.maturity_date)),
-        ql.Period(12 // ts.frequency, ql.Months), cal, conv, conv, rule, ts.end_of_month, first, ntl,
+        qd(D.date_to_days(ts.issue_date)),
+        qd(D.date_to_days(ts.maturity_date)),
+        ql.Period(12 // ts.frequency, ql.Months),
+        cal,
+        conv,
+        conv,
+        rule,
+        ts.end_of_month,
+        first,
+        ntl,
     )
 
 
@@ -58,9 +66,19 @@ def ql_fixed_bond(ts: TermSheet) -> tuple[ql.FixedRateBond, ql.Schedule]:
     pay_conv = ql.Unadjusted if ts.accrual_adjusted else QL_BDC[ts.bdc]
     ex = ql.Period(ts.ex_coupon_days, ql.Days) if ts.ex_coupon_days else ql.Period()
     bond = ql.FixedRateBond(
-        0, 100.0, sched, [ts.coupon_rate], dc, pay_conv, ts.redemption,
-        qd(D.date_to_days(ts.issue_date)), QL_CAL[ts.calendar](),
-        ex, ql.NullCalendar(), ql.Unadjusted, False,
+        0,
+        100.0,
+        sched,
+        [ts.coupon_rate],
+        dc,
+        pay_conv,
+        ts.redemption,
+        qd(D.date_to_days(ts.issue_date)),
+        QL_CAL[ts.calendar](),
+        ex,
+        ql.NullCalendar(),
+        ql.Unadjusted,
+        False,
     )
     return bond, sched
 

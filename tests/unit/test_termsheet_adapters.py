@@ -60,10 +60,18 @@ def _parse(raw: dict[str, Any], percent: bool = False) -> Any:
 
 
 def test_flat_jsonl_row_with_aliases() -> None:
-    req = _parse({
-        "isin": "X", "coupon": 0.07, "freq": 2, "dcc": "ACT/365", "issue": "2024-01-15",
-        "maturity": "2034-01-15", "settle": "2025-03-10", "ytm": 0.065,
-    })
+    req = _parse(
+        {
+            "isin": "X",
+            "coupon": 0.07,
+            "freq": 2,
+            "dcc": "ACT/365",
+            "issue": "2024-01-15",
+            "maturity": "2034-01-15",
+            "settle": "2025-03-10",
+            "ytm": 0.065,
+        }
+    )
     assert req.termsheet.id == "X"
     assert req.quote.yield_ == 0.065
 
@@ -97,8 +105,9 @@ def test_quote_needs_exactly_one_price_quantity() -> None:
 
 def test_error_names_row_and_field() -> None:
     with pytest.raises(InputError) as info:
-        RowParser("jsonl").parse(orjson.dumps({**BASE, "settlement_date": "2025-03-10",
-                                               "yield": 0.06, "frequency": 5}), 17)
+        RowParser("jsonl").parse(
+            orjson.dumps({**BASE, "settlement_date": "2025-03-10", "yield": 0.06, "frequency": 5}), 17
+        )
     assert info.value.row == 17
     assert info.value.field == "frequency"
 

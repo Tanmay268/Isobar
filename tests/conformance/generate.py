@@ -55,27 +55,69 @@ class Row:
     skipped: int = 0
 
 
-def make_key(freq: int, bdc: B, eom: bool, cal: str, issue: int, maturity: int, case: str,
-             first: int | None = None, ntl: int | None = None) -> SkeletonKey:
+def make_key(
+    freq: int,
+    bdc: B,
+    eom: bool,
+    cal: str,
+    issue: int,
+    maturity: int,
+    case: str,
+    first: int | None = None,
+    ntl: int | None = None,
+) -> SkeletonKey:
     direction = Direction.FORWARD if case == "forward_short" else Direction.BACKWARD
-    return SkeletonKey(freq, DayCount.THIRTY_360_BOND, bdc, cal, issue, maturity, first, ntl,
-                       StubRule.SHORT, direction, eom, False, 0, False, (), (), ())
+    return SkeletonKey(
+        freq,
+        DayCount.THIRTY_360_BOND,
+        bdc,
+        cal,
+        issue,
+        maturity,
+        first,
+        ntl,
+        StubRule.SHORT,
+        direction,
+        eom,
+        False,
+        0,
+        False,
+        (),
+        (),
+        (),
+    )
 
 
-def ql_dates(freq: int, bdc: B, eom: bool, cal: str, issue: int, maturity: int, case: str,
-             first: int | None, ntl: int | None, adjusted: bool) -> list[int]:
+def ql_dates(
+    freq: int,
+    bdc: B,
+    eom: bool,
+    cal: str,
+    issue: int,
+    maturity: int,
+    case: str,
+    first: int | None,
+    ntl: int | None,
+    adjusted: bool,
+) -> list[int]:
     rule = ql.DateGeneration.Forward if case == "forward_short" else ql.DateGeneration.Backward
     conv = QL_BDC[bdc] if adjusted else ql.Unadjusted
     sched = ql.Schedule(
-        qdate(issue), qdate(maturity), ql.Period(12 // freq, ql.Months), QL_CAL[cal](),
-        conv, conv, rule, eom,
-        qdate(first) if first else ql.Date(), qdate(ntl) if ntl else ql.Date(),
+        qdate(issue),
+        qdate(maturity),
+        ql.Period(12 // freq, ql.Months),
+        QL_CAL[cal](),
+        conv,
+        conv,
+        rule,
+        eom,
+        qdate(first) if first else ql.Date(),
+        qdate(ntl) if ntl else ql.Date(),
     )
     return [zdate(d) for d in sched]
 
 
-def run_cell(freq: int, bdc: B, eom: bool, cal: str, case: str, rng: np.random.Generator,
-             trials: int) -> Row:
+def run_cell(freq: int, bdc: B, eom: bool, cal: str, case: str, rng: np.random.Generator, trials: int) -> Row:
     row = Row(freq, bdc.value, eom, cal, case)
     if eom and cal != "none":
         # QuantLib applies the end-of-month rule to the last business day. Isobar applies it to the
@@ -165,11 +207,15 @@ def render(rows: list[Row]) -> str:
     if not failing:
         lines.append("None.")
     else:
-        lines += ["| Frequency | Business-day rule | EOM | Calendar | Case | Failed / compared |",
-                  "|---|---|---|---|---|---|"]
+        lines += [
+            "| Frequency | Business-day rule | EOM | Calendar | Case | Failed / compared |",
+            "|---|---|---|---|---|---|",
+        ]
         for r in failing:
-            lines.append(f"| {r.freq} | {r.bdc} | {r.eom} | {r.calendar} | {r.case} | "
-                         f"{r.total - r.passed} / {r.total} |")
+            lines.append(
+                f"| {r.freq} | {r.bdc} | {r.eom} | {r.calendar} | {r.case} | "
+                f"{r.total - r.passed} / {r.total} |"
+            )
     lines += [
         "",
         "## Known differences from QuantLib",

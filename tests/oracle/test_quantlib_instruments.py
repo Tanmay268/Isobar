@@ -13,7 +13,7 @@ from isobar.daycount import DayCount
 from isobar.errors import ScheduleError
 from isobar.kernel import clean_from_dirty, dirty_from_yield, quote
 from isobar.termsheet import Amortization, CouponStep, CouponType, Direction, TermSheet
-from tests.oracle.ql_ref import QL_BDC, QL_CAL, ql_daycounter, ql_prices, ql_schedule, qd
+from tests.oracle.ql_ref import QL_BDC, QL_CAL, qd, ql_daycounter, ql_schedule
 from tests.oracle.test_quantlib_price_parity import NON_ICMA, _compare, _random_sheet
 
 QL_FREQ = {1: ql.Annual, 2: ql.Semiannual, 4: ql.Quarterly, 12: ql.Monthly}
@@ -43,17 +43,27 @@ def test_zero_coupon_parity() -> None:
     while done < 200:
         base = _random_sheet(rng, NON_ICMA, calendar="weekends")
         ts = TermSheet(
-            coupon_type=CouponType.ZERO, frequency=base.frequency, day_count=base.day_count,
-            bdc=base.bdc, calendar=base.calendar, issue_date=base.issue_date,
-            maturity_date=base.maturity_date, redemption=base.redemption,
+            coupon_type=CouponType.ZERO,
+            frequency=base.frequency,
+            day_count=base.day_count,
+            bdc=base.bdc,
+            calendar=base.calendar,
+            issue_date=base.issue_date,
+            maturity_date=base.maturity_date,
+            redemption=base.redemption,
         )
         lo, hi = D.date_to_days(ts.issue_date), D.date_to_days(ts.maturity_date) - 1
         settle = int(rng.integers(lo, hi))
         y = float(rng.uniform(0.0, 0.15))
         dc = ql_daycounter(ts.day_count)
         bond = ql.ZeroCouponBond(
-            0, QL_CAL[ts.calendar](), 100.0, qd(D.date_to_days(ts.maturity_date)),
-            QL_BDC[ts.bdc], ts.redemption, qd(D.date_to_days(ts.issue_date)),
+            0,
+            QL_CAL[ts.calendar](),
+            100.0,
+            qd(D.date_to_days(ts.maturity_date)),
+            QL_BDC[ts.bdc],
+            ts.redemption,
+            qd(D.date_to_days(ts.issue_date)),
         )
         _check(ts, settle, y, _price_via_ql_bond(ts, bond, dc, settle, y))
         done += 1
@@ -69,11 +79,15 @@ def test_step_up_parity() -> None:
             continue
         step_dates = [grid[2], grid[4]]
         rates = [base.coupon_rate, base.coupon_rate + 0.01, base.coupon_rate + 0.025]
-        ts = base.model_copy(update={
-            "coupon_type": CouponType.STEP_UP,
-            "coupon_steps": [CouponStep(from_date=D.days_to_date(d), rate=r)
-                             for d, r in zip(step_dates, rates[1:], strict=True)],
-        })
+        ts = base.model_copy(
+            update={
+                "coupon_type": CouponType.STEP_UP,
+                "coupon_steps": [
+                    CouponStep(from_date=D.days_to_date(d), rate=r)
+                    for d, r in zip(step_dates, rates[1:], strict=True)
+                ],
+            }
+        )
         sk = compile_term_sheet(ts)
         per_period = []
         for i in range(sk.n):
@@ -85,8 +99,9 @@ def test_step_up_parity() -> None:
             per_period.append(r)
         sched = ql_schedule(ts)
         dc = ql_daycounter(ts.day_count, sched)
-        bond = ql.FixedRateBond(0, 100.0, sched, per_period, dc, ql.Unadjusted, ts.redemption,
-                                qd(D.date_to_days(ts.issue_date)))
+        bond = ql.FixedRateBond(
+            0, 100.0, sched, per_period, dc, ql.Unadjusted, ts.redemption, qd(D.date_to_days(ts.issue_date))
+        )
         lo, hi = D.date_to_days(ts.issue_date), D.date_to_days(ts.maturity_date) - 1
         settle = int(rng.integers(lo, hi))
         y = float(rng.uniform(0.0, 0.12))
@@ -102,15 +117,18 @@ def test_amortizing_parity() -> None:
         grid = compile_term_sheet(base).grid
         if len(grid) < 7:
             continue
-        am = [Amortization(date=D.days_to_date(grid[2]), fraction=0.2),
-              Amortization(date=D.days_to_date(grid[4]), fraction=0.3)]
+        am = [
+            Amortization(date=D.days_to_date(grid[2]), fraction=0.2),
+            Amortization(date=D.days_to_date(grid[4]), fraction=0.3),
+        ]
         ts = base.model_copy(update={"amortization": am})
         sk = compile_term_sheet(ts)
         notionals = [100.0 * float(v) for v in sk.out_start] + [0.0]
         sched = ql_schedule(ts)
         dc = ql_daycounter(ts.day_count, sched)
-        bond = ql.AmortizingFixedRateBond(0, notionals, sched, [ts.coupon_rate], dc,
-                                          ql.Unadjusted, qd(D.date_to_days(ts.issue_date)))
+        bond = ql.AmortizingFixedRateBond(
+            0, notionals, sched, [ts.coupon_rate], dc, ql.Unadjusted, qd(D.date_to_days(ts.issue_date))
+        )
         lo, hi = D.date_to_days(ts.issue_date), D.date_to_days(ts.maturity_date) - 1
         settle = int(rng.integers(lo, hi))
         y = float(rng.uniform(0.0, 0.12))
@@ -123,8 +141,9 @@ def test_icma_parity_unadjusted(direction: Direction) -> None:
     rng = np.random.default_rng(9 + (direction is Direction.FORWARD))
     done = 0
     while done < 200:
-        ts = _random_sheet(rng, [DayCount.ACT_ACT_ICMA], bdc=B.UNADJUSTED, calendar="none",
-                           direction=direction)
+        ts = _random_sheet(
+            rng, [DayCount.ACT_ACT_ICMA], bdc=B.UNADJUSTED, calendar="none", direction=direction
+        )
         lo, hi = D.date_to_days(ts.issue_date), D.date_to_days(ts.maturity_date) - 1
         settle = int(rng.integers(lo, hi))
         y = float(rng.uniform(0.0, 0.12))

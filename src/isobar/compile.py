@@ -37,12 +37,14 @@ STATUS_OK = 0
 STATUS_MATURED = 1  # settlement on or after the last payment date
 STATUS_BEFORE_ISSUE = 2  # settlement before the issue date
 STATUS_EXERCISE_PAST = 3  # option exercise date is not after settlement
+STATUS_NO_CURVE = 4  # a spread quote was given but no curve was supplied
 
 STATUS_TEXT = {
     STATUS_OK: "ok",
     STATUS_MATURED: "settlement is on or after the maturity payment date",
     STATUS_BEFORE_ISSUE: "settlement is before the issue date",
     STATUS_EXERCISE_PAST: "option exercise date is not after settlement",
+    STATUS_NO_CURVE: "a spread quote needs a discount curve",
 }
 
 
@@ -114,14 +116,37 @@ class Skeleton:
     ref_b: F64
     phi_full: F64
     cum_phi: F64
-    # Non-ICMA conventions: cumulative accrual year fraction, and for each period the year fraction
-    # from its accrual start to its payment date minus its accrual year fraction. The second is
-    # zero when the payment date equals the accrual end.
+    cum_phi_lo: F64
+    # Non-ICMA conventions: cumulative accrual year fraction as a compensated pair, and for each
+    # period the year fraction from its accrual start to its payment date minus its accrual year
+    # fraction. The second is zero when the payment date equals the accrual end.
     cum_acc: F64 = field(default_factory=lambda: np.zeros(0))
+    cum_acc_lo: F64 = field(default_factory=lambda: np.zeros(0))
     pay_shift: F64 = field(default_factory=lambda: np.zeros(0))
     is_zero: bool = False
     call_idx: tuple[int, ...] = field(default_factory=tuple)
     put_idx: tuple[int, ...] = field(default_factory=tuple)
+
+
+def _cumsum_pair(values: F64) -> tuple[F64, F64]:
+    """Prefix sums as a compensated pair (high part, low correction), true sum = high + low.
+
+    A difference of two prefix sums can be much smaller than either, so rounding each one to a
+    single double would leave a large relative error in the result. Keeping the Neumaier
+    correction separate makes `(hi[i] - hi[k]) + (lo[i] - lo[k])` accurate to about one rounding of
+    the difference itself, however many periods lie before it.
+    """
+    hi = np.empty_like(values)
+    lo = np.empty_like(values)
+    s = 0.0
+    c = 0.0
+    for i, v in enumerate(values.tolist()):
+        t = s + v
+        c += (s - t) + v if abs(s) >= abs(v) else (v - t) + s
+        s = t
+        hi[i] = s
+        lo[i] = c
+    return hi, lo
 
 
 # --- date grid -------------------------------------------------------------------------------
@@ -178,9 +203,7 @@ def generate_grid(key: SkeletonKey) -> tuple[list[int], bool, bool]:
         first = key.first_coupon
         seq = _backward_sequence(maturity, issue, step, eom_m, stop=first)
         if seq[-1] != first:
-            raise ScheduleError(
-                "first_coupon_date is not on the regular coupon grid generated from maturity"
-            )
+            raise ScheduleError("first_coupon_date is not on the regular coupon grid generated from maturity")
         asc = sorted(seq)
         prev = _shift(maturity, -len(seq), step, eom_m)
         return [issue, *asc], prev != issue, False
@@ -202,9 +225,7 @@ def generate_grid(key: SkeletonKey) -> tuple[list[int], bool, bool]:
     return [issue, *interior, maturity], False, not regular
 
 
-def _grid_with_next_to_last(
-    key: SkeletonKey, step: int, eom_i: bool
-) -> tuple[list[int], bool, bool]:
+def _grid_with_next_to_last(key: SkeletonKey, step: int, eom_i: bool) -> tuple[list[int], bool, bool]:
     """Grid when the last regular coupon date before maturity is given.
 
     Without a first coupon date the regular dates are generated backward from the
@@ -254,9 +275,7 @@ def icma_phi(p: I64, q: I64, split: I64, ref_a: F64, ref_b: F64) -> F64:
     return result
 
 
-def _icma_refs(
-    a: int, b: int, step: int, eom: bool, stub_kind: str
-) -> tuple[int, float, float]:
+def _icma_refs(a: int, b: int, step: int, eom: bool, stub_kind: str) -> tuple[int, float, float]:
     """Return (split, ref_a_days, ref_b_days) for one accrual period [a, b].
 
     stub_kind is "regular", "first" (notional periods counted back from b) or "last"
@@ -311,6 +330,7 @@ def build_skeleton(key: SkeletonKey) -> Skeleton:
     ref_b = np.ones(n)
     phi_full = np.zeros(n)
     cum_phi = np.zeros(n)
+    cum_phi_lo = np.zeros(n)
     if key.day_count is DayCount.ACT_ACT_ICMA:
         eom_end = key.end_of_month and bool(is_end_of_month(grid[-1]))
         for i in range(n):
@@ -323,15 +343,16 @@ def build_skeleton(key: SkeletonKey) -> Skeleton:
             s_, ra_, rb_ = _icma_refs(int(acc_start[i]), int(acc_end[i]), step, eom, kind)
             split[i], ref_a[i], ref_b[i] = s_, ra_, rb_
         phi_full = icma_phi(acc_start, acc_end, split, ref_a, ref_b)
-        cum_phi = np.cumsum(phi_full)
+        cum_phi, cum_phi_lo = _cumsum_pair(phi_full)
         yf = phi_full / freq
     else:
         yf = year_fraction(key.day_count, acc_start, acc_end)
     if key.day_count is DayCount.ACT_ACT_ICMA:
         cum_acc = np.zeros(n)
+        cum_acc_lo = np.zeros(n)
         pay_shift = np.zeros(n)
     else:
-        cum_acc = np.cumsum(yf)
+        cum_acc, cum_acc_lo = _cumsum_pair(yf)
         pay_shift = year_fraction(key.day_count, acc_start, pay) - yf
 
     out_start = np.ones(n)
@@ -378,7 +399,9 @@ def build_skeleton(key: SkeletonKey) -> Skeleton:
         ref_b=ref_b,
         phi_full=phi_full,
         cum_phi=cum_phi,
+        cum_phi_lo=cum_phi_lo,
         cum_acc=cum_acc,
+        cum_acc_lo=cum_acc_lo,
         pay_shift=pay_shift,
         is_zero=key.zero,
         call_idx=_indexes(key.calls, "call"),
@@ -482,9 +505,7 @@ def _accrual_fraction(skel: Skeleton, k: I64, p: I64, q: I64) -> F64:
     return year_fraction(skel.day_count, p, q)
 
 
-def _fill_group(
-    block: Block, skel: Skeleton, group: Sequence[RowSpec], idx: I64
-) -> None:
+def _fill_group(block: Block, skel: Skeleton, group: Sequence[RowSpec], idx: I64) -> None:
     n = skel.n
     m = len(group)
     settle = np.array([s.settle for s in group], dtype=np.int64)
@@ -530,7 +551,10 @@ def _fill_group(
     p_kk = np.minimum(np.maximum(settle, start_kk), end_kk)
     if skel.day_count is DayCount.ACT_ACT_ICMA:
         phi_rem = icma_phi(p_kk, end_kk, skel.split[kk], skel.ref_a[kk], skel.ref_b[kk])
-        x = phi_rem[None, :] + (skel.cum_phi[:, None] - skel.cum_phi[kk][None, :])
+        between = (skel.cum_phi[:, None] - skel.cum_phi[kk][None, :]) + (
+            skel.cum_phi_lo[:, None] - skel.cum_phi_lo[kk][None, :]
+        )
+        x = phi_rem[None, :] + between
     else:
         # Exponent of flow i: whole accrual periods from the first flow's period to i, plus the
         # year fraction from the accrual start of i to its payment date, minus the part of the
@@ -543,9 +567,10 @@ def _fill_group(
         if direct_mask.any():
             direct = year_fraction(skel.day_count, settle, skel.pay[k])
             base = np.where(direct_mask, direct - pay_shift[kk], base)
-        x = skel.freq * (
-            base[None, :] + (skel.cum_acc[:, None] - skel.cum_acc[kk][None, :]) + pay_shift[:, None]
+        between = (skel.cum_acc[:, None] - skel.cum_acc[kk][None, :]) + (
+            skel.cum_acc_lo[:, None] - skel.cum_acc_lo[kk][None, :]
         )
+        x = skel.freq * ((base[None, :] + between) + pay_shift[:, None])
 
     rate_k = rates[k, cols]
     start_k, end_k = skel.acc_start[k], skel.acc_end[k]
@@ -599,9 +624,7 @@ def build_block(specs: Sequence[RowSpec]) -> Block:
     return block
 
 
-def row_spec(
-    ts: TermSheet, settle: int, trunc: int = -1, exercise_price: float = 0.0
-) -> RowSpec:
+def row_spec(ts: TermSheet, settle: int, trunc: int = -1, exercise_price: float = 0.0) -> RowSpec:
     """Build a RowSpec for a term sheet. Prices are per 100 of face, so the face is fixed at 100."""
     steps = tuple((date_to_days(s.from_date), s.rate) for s in ts.coupon_steps)
     return RowSpec(

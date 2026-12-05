@@ -27,9 +27,13 @@ from isobar.termsheet import Amortization, Direction, OptionExercise, StubRule, 
 
 def make(**kw: object) -> TermSheet:
     base: dict[str, object] = {
-        "coupon_rate": 0.06, "frequency": 2, "day_count": DayCount.THIRTY_360_BOND,
-        "bdc": B.UNADJUSTED, "calendar": "none",
-        "issue_date": dt.date(2024, 3, 10), "maturity_date": dt.date(2029, 1, 15),
+        "coupon_rate": 0.06,
+        "frequency": 2,
+        "day_count": DayCount.THIRTY_360_BOND,
+        "bdc": B.UNADJUSTED,
+        "calendar": "none",
+        "issue_date": dt.date(2024, 3, 10),
+        "maturity_date": dt.date(2029, 1, 15),
     }
     base.update(kw)
     return TermSheet(**base)  # type: ignore[arg-type]
@@ -87,8 +91,12 @@ def test_skeleton_is_cached_by_key() -> None:
 
 
 def test_principal_conservation_with_amortization() -> None:
-    ts = make(amortization=[Amortization(date=dt.date(2025, 1, 15), fraction=0.25),
-                            Amortization(date=dt.date(2026, 1, 15), fraction=0.25)])
+    ts = make(
+        amortization=[
+            Amortization(date=dt.date(2025, 1, 15), fraction=0.25),
+            Amortization(date=dt.date(2026, 1, 15), fraction=0.25),
+        ]
+    )
     sk = compile_term_sheet(ts)
     assert float(sk.prin_par.sum()) == pytest.approx(1.0, abs=1e-15)
     assert float(sk.out_start[0]) == 1.0 and float(sk.out_after[-1]) == 0.0

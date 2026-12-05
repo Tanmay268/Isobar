@@ -14,7 +14,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from isobar import detmath, jets
-from isobar.certify import SAFETY, U, neumaier_sum, price_error_bound
+from isobar.certify import EXPONENT_OFFSET_ERROR, SAFETY, U, neumaier_sum, price_error_bound
 from isobar.compile import Block
 from isobar.curve import Curve
 from isobar.jets import Jet
@@ -48,13 +48,15 @@ def dirty_from_yield(block: Block, y: F64, order: int = 0) -> PriceResult:
         arg = r * (-block.x)
         terms = detmath.exp(arg) * block.amt
         total = neumaier_sum(terms)
-        return PriceResult(total, None, None, price_error_bound(terms, arg, total))
+        scale = np.abs(arg) + EXPONENT_OFFSET_ERROR * np.abs(r)
+        return PriceResult(total, None, None, price_error_bound(terms, scale, total))
     yj = Jet.variable(y, order)
-    r = jets.log1p(yj / block.freq)
-    arg = r * (-block.x)
-    terms_j = jets.exp(arg) * block.amt
+    rj = jets.log1p(yj / block.freq)
+    arg_j = rj * (-block.x)
+    terms_j = jets.exp(arg_j) * block.amt
     total_j = _sum_jet(terms_j)
-    bound = price_error_bound(terms_j.v, arg.v, total_j.v)
+    scale = np.abs(arg_j.v) + EXPONENT_OFFSET_ERROR * np.abs(rj.v)
+    bound = price_error_bound(terms_j.v, scale, total_j.v)
     return PriceResult(total_j.v, total_j.d1, total_j.d2, bound)
 
 
@@ -79,8 +81,7 @@ def dirty_from_curve(block: Block, curve: Curve, spread: F64, order: int = 0) ->
     arg_j = (sj * (-tau)) + ln_ratio
     terms_j = jets.exp(arg_j) * block.amt
     total_j = _sum_jet(terms_j)
-    return PriceResult(total_j.v, total_j.d1, total_j.d2,
-                       price_error_bound(terms_j.v, scale, total_j.v))
+    return PriceResult(total_j.v, total_j.d1, total_j.d2, price_error_bound(terms_j.v, scale, total_j.v))
 
 
 def quote(values: F64, block: Block) -> F64:
@@ -96,9 +97,7 @@ def clean_from_dirty(dirty: F64, ai: F64, dirty_bound: F64) -> tuple[F64, F64]:
     return clean, bound
 
 
-def sensitivities(
-    res: PriceResult, y: F64
-) -> tuple[F64, F64, F64, F64]:
+def sensitivities(res: PriceResult, y: F64) -> tuple[F64, F64, F64, F64]:
     """Modified duration, convexity, DV01 (per 100 face, per 1 bp) and price-yield elasticity.
 
     The derivative arrays in `res` are dP/dy and d2P/dy2 of the dirty price.

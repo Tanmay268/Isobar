@@ -1,0 +1,19 @@
+{
+  "id": "SAMPLE-LONG-FIRST-STUB",
+  "coupon_type": "fixed",
+  "coupon_rate": 0.0725,
+  "frequency": 2,
+  "day_count": "ACT/ACT ISDA",
+  "bdc": "modified_following",
+  "calendar": "sample_holidays",
+  "issue_date": "2024-02-20",
+  "maturity_date": "2034-08-15",
+  "first_coupon_date": "2025-02-15",
+  "ex_coupon_days": 7,
+  "calls": [
+    {"date": "2029-08-15", "price": 101.0},
+    {"date": "2031-08-15", "price": 100.0}
+  ],
+  "settlement_date": "2026-03-04",
+  "clean_price": 104.35
+}

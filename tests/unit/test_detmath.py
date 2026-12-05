@@ -12,7 +12,7 @@ mp.prec = 200
 RNG = np.random.default_rng(99)
 
 
-def _ulp_error(got: float, want: "mp.mpf") -> float:
+def _ulp_error(got: float, want: mp.mpf) -> float:
     ulp = np.spacing(np.float64(abs(float(want))))
     return float(abs(mpf(got) - want) / mpf(float(ulp)))
 

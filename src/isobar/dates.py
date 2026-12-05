@@ -59,7 +59,8 @@ def civil_from_days(z: ArrayLike) -> tuple[I64, I64, I64]:
 def is_leap(y: ArrayLike) -> NDArray[np.bool_]:
     """Return True where the year is a leap year."""
     yy = as_i64(y)
-    return (yy % 4 == 0) & ((yy % 100 != 0) | (yy % 400 == 0))
+    result: NDArray[np.bool_] = (yy % 4 == 0) & ((yy % 100 != 0) | (yy % 400 == 0))
+    return result
 
 
 def days_in_month(y: ArrayLike, m: ArrayLike) -> I64:

@@ -13,5 +13,9 @@ Dates use YYYY-MM-DD. Newest entries first.
 - Added `compile.py` (two-level schedule compiler), `detmath.py`, `jets.py`, `certify.py`, `curve.py`, `kernel.py`.
 - Added the schedule conformance matrix generator and QuantLib parity tests for prices and instruments.
 - Fixed B-03 (forward schedule overshoot).
+- Added `solve.py`, `engine.py`, `batch.py`, `oracle.py`, `synth.py`, `verify.py`, `elasticity.py`, `receipt.py`, `bench.py`, `demo.py` and `cli.py`.
+- Added the Dockerfile, `requirements.lock`, `requirements-dev.lock` and the Makefile.
+- Fixed B-04 to B-08 (error bound and harness defects found by the invariant tests and the oracle).
+- Set the error bound constants to K_TERM 8, K_ARG 16 and EXPONENT_OFFSET_ERROR 4 after measuring the error ratio on 600,000 comparisons.
 - Added repository scaffold, `pyproject.toml`, lint and type-check configuration.
 - Added base documents: project overview, requirements, tech stack, decisions, implementation plan, task tracker.

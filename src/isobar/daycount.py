@@ -63,9 +63,7 @@ def parse_day_count(text: str) -> DayCount:
         raise ValueError(f"unknown day count: {text!r}") from exc
 
 
-def _thirty_360_days(
-    d1: ArrayLike, d2: ArrayLike, variant: DayCount
-) -> I64:
+def _thirty_360_days(d1: ArrayLike, d2: ArrayLike, variant: DayCount) -> I64:
     y1, m1, dd1 = civil_from_days(d1)
     y2, m2, dd2 = civil_from_days(d2)
     dd1 = dd1.copy()

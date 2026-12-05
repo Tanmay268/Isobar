@@ -118,8 +118,9 @@ def test_parity_with_ex_coupon_period() -> None:
     rng = np.random.default_rng(43)
     done = 0
     while done < 200:
-        ts = _random_sheet(rng, NON_ICMA, ex_coupon_days=int(rng.integers(1, 15)),
-                           calendar="none", bdc=B.UNADJUSTED)
+        ts = _random_sheet(
+            rng, NON_ICMA, ex_coupon_days=int(rng.integers(1, 15)), calendar="none", bdc=B.UNADJUSTED
+        )
         lo, hi = D.date_to_days(ts.issue_date), D.date_to_days(ts.maturity_date) - 1
         try:
             _compare(ts, int(rng.integers(lo, hi)), float(rng.uniform(0.0, 0.12)))

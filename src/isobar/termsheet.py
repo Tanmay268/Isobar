@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import datetime as dt
 from enum import Enum
+from itertools import pairwise
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from isobar.calendars import BusinessDayConvention
+from isobar.dates import date_to_days
 from isobar.daycount import DayCount, parse_day_count
 
 ALLOWED_FREQUENCIES = (1, 2, 4, 6, 12)
@@ -125,7 +127,9 @@ class TermSheet(BaseModel):
             if self.accrual_adjusted:
                 raise ValueError("ACT/ACT ICMA cannot be combined with accrual_adjusted")
             if self.coupon_type is CouponType.ZERO:
-                raise ValueError("ACT/ACT ICMA needs coupon periods, so it cannot be used for zero-coupon bonds")
+                raise ValueError(
+                    "ACT/ACT ICMA needs coupon periods, so it cannot be used for zero-coupon bonds"
+                )
         self._check_coupon_fields()
         self._check_dates_in_range()
         self._check_amortization()
@@ -136,9 +140,7 @@ class TermSheet(BaseModel):
             if self.coupon_rate != 0.0 or self.coupon_steps:
                 raise ValueError("zero-coupon bonds cannot have a coupon rate or steps")
             if self.amortization or self.calls or self.puts or self.ex_coupon_days:
-                raise ValueError(
-                    "zero-coupon bonds cannot have amortization, options or ex-coupon days"
-                )
+                raise ValueError("zero-coupon bonds cannot have amortization, options or ex-coupon days")
         elif self.coupon_type is CouponType.FIXED:
             if self.coupon_steps:
                 raise ValueError("fixed bonds cannot have coupon_steps, use coupon_type step_up")
@@ -146,7 +148,7 @@ class TermSheet(BaseModel):
             if not self.coupon_steps:
                 raise ValueError("step_up bonds need at least one coupon step")
             dates = [s.from_date for s in self.coupon_steps]
-            if any(b <= a for a, b in zip(dates, dates[1:], strict=False)):
+            if any(b <= a for a, b in pairwise(dates)):
                 raise ValueError("coupon_steps must have strictly increasing from_date")
 
     def _check_dates_in_range(self) -> None:
@@ -162,14 +164,14 @@ class TermSheet(BaseModel):
             raise ValueError("first_coupon_date must not be after next_to_last_date")
         for label, items in (("calls", self.calls), ("puts", self.puts)):
             ds = [x.date for x in items]
-            if any(b <= a for a, b in zip(ds, ds[1:], strict=False)):
+            if any(b <= a for a, b in pairwise(ds)):
                 raise ValueError(f"{label} must have strictly increasing dates")
             if any(not (self.issue_date < d < self.maturity_date) for d in ds):
                 raise ValueError(f"{label} dates must be between issue_date and maturity_date")
 
     def _check_amortization(self) -> None:
         ds = [a.date for a in self.amortization]
-        if any(b <= a for a, b in zip(ds, ds[1:], strict=False)):
+        if any(b <= a for a, b in pairwise(ds)):
             raise ValueError("amortization must have strictly increasing dates")
         if any(not (self.issue_date < d < self.maturity_date) for d in ds):
             raise ValueError("amortization dates must be between issue_date and maturity_date")
@@ -203,12 +205,18 @@ class Quote(BaseModel):
         ]
         if len(given) != 1:
             raise ValueError(
-                "exactly one of yield, clean_price, dirty_price, spread is required, "
-                f"got {given or 'none'}"
+                f"exactly one of yield, clean_price, dirty_price, spread is required, got {given or 'none'}"
             )
         if (self.settlement_date is None) == (self.trade_date is None):
             raise ValueError("exactly one of settlement_date and trade_date is required")
         return self
+
+    @property
+    def settlement_day(self) -> int:
+        """Settlement date as a day number. Raises if the quote has a trade date instead."""
+        if self.settlement_date is None:
+            raise ValueError("the quote has a trade date, not a settlement date")
+        return date_to_days(self.settlement_date)
 
     @property
     def kind(self) -> str:
@@ -230,6 +238,4 @@ class PricingRequest(BaseModel):
     quote: Quote
 
 
-QUOTE_FIELDS = frozenset(
-    {"settlement_date", "trade_date", "yield", "clean_price", "dirty_price", "spread"}
-)
+QUOTE_FIELDS = frozenset({"settlement_date", "trade_date", "yield", "clean_price", "dirty_price", "spread"})
