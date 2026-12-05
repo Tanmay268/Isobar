@@ -1,10 +1,10 @@
 # Submission
 
-**Submission header:** Problem 1, High-Precision Bond Pricing Engine
-**Candidate name:** Tanmay Kaushik
-**Institution and roll identifier:** Vellore Institute of Technology, Vellore | 23BKT0004
-**GitHub repository link:** https://github.com/Tanmay268/Isobar
-**Target commit hash:** [SHA]
+**Submission header:** Problem 1, High-Precision Bond Pricing Engine  
+**Candidate name:** Tanmay Kaushik  
+**Institution and roll identifier:** Vellore Institute of Technology, Vellore | 23BKT0004  
+**GitHub repository link:** https://github.com/Tanmay268/Isobar  
+**Target commit hash:** 08bcab2
 
 ## 1. Problem definition
 
