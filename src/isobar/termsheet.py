@@ -121,6 +121,11 @@ class TermSheet(BaseModel):
     def _check_consistency(self) -> TermSheet:
         if self.maturity_date <= self.issue_date:
             raise ValueError("maturity_date must be after issue_date")
+        if self.day_count is DayCount.ACT_ACT_ICMA:
+            if self.accrual_adjusted:
+                raise ValueError("ACT/ACT ICMA cannot be combined with accrual_adjusted")
+            if self.coupon_type is CouponType.ZERO:
+                raise ValueError("ACT/ACT ICMA needs coupon periods, so it cannot be used for zero-coupon bonds")
         self._check_coupon_fields()
         self._check_dates_in_range()
         self._check_amortization()

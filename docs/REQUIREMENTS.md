@@ -9,9 +9,9 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 | FR-01 | The engine accepts a term sheet as JSON and validates it. Invalid input returns a typed error that names the field. | Done |
 | FR-02 | The engine supports these day counts: 30/360 US, 30/360 Bond Basis, 30E/360, ACT/360, ACT/365F, ACT/ACT ISDA, ACT/ACT ICMA. | Done |
 | FR-03 | The engine supports business-day conventions Following, Modified Following, Preceding, Modified Preceding and Unadjusted, with holiday calendars loaded from JSON files. | Done |
-| FR-04 | The engine generates cash-flow schedules for fixed-rate, zero-coupon, step-up and amortizing bonds, with short or long first and last stubs and an end-of-month rule. | Planned |
-| FR-05 | The engine computes clean price, accrued interest and dirty price from a yield, with ex-coupon handling. | Planned |
-| FR-06 | The engine computes prices from a discount curve, with an optional parallel spread. | Planned |
+| FR-04 | The engine generates cash-flow schedules for fixed-rate, zero-coupon, step-up and amortizing bonds, with short or long first and last stubs and an end-of-month rule. | Done |
+| FR-05 | The engine computes clean price, accrued interest and dirty price from a yield, with ex-coupon handling. | Done |
+| FR-06 | The engine computes prices from a discount curve, with an optional parallel spread. | Done |
 | FR-07 | The engine solves yield from a clean or dirty price and solves Z-spread from a price and a curve. | Planned |
 | FR-08 | The engine reports modified duration, convexity, DV01 and price-yield elasticity computed by forward-mode differentiation. | Planned |
 | FR-09 | The engine supports call and put schedules and reports yield-to-worst for callable bonds and yield-to-best for puttable bonds. | Planned |
@@ -28,7 +28,7 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 |---|---|---|
 | NFR-01 | The same input produces the same output bytes on any worker count and on both Windows and Linux. | Planned |
 | NFR-02 | The reported error bound is never smaller than the measured error against the arbitrary-precision oracle. | Planned |
-| NFR-03 | Prices match QuantLib to within 1e-9 per 100 face on all supported conventions that QuantLib also supports. | Planned |
+| NFR-03 | Prices match QuantLib to within 1e-9 per 100 face on all supported conventions that QuantLib also supports, with the documented exception R-02. | In progress |
 | NFR-04 | `make run` or `docker run` builds and runs the sample workload in under 3 minutes. | Planned |
 | NFR-05 | All dependencies are pinned with hashes. | Planned |
 | NFR-06 | Source code passes `ruff` and `mypy --strict`. | Planned |

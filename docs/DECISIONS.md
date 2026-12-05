@@ -69,3 +69,31 @@ Date: 2026-12-05. Status: accepted.
 Decision: Call and put dates must equal a coupon date. The validator rejects other dates.
 
 Reasoning: An exercise on a non-coupon date needs a convention for accrued interest on exercise, which differs by market. Restricting the input avoids a silent assumption.
+
+## D-08: Discount exponent of each cash flow
+
+Date: 2026-12-05. Status: accepted.
+
+Context: A coupon bond is discounted as the sum of amount times (1 + y/f) raised to minus x, where x counts coupon periods from settlement. The challenge does not specify how x is measured when payment dates are moved by a business-day convention.
+
+Decision: For flow i, x is f times the sum of three parts: the full accrual period of the first remaining coupon minus the part already accrued (a signed year fraction from the accrual start to settlement), the accrual year fractions of all periods between the first coupon and period i, and the year fraction from the accrual start of period i to its payment date minus the accrual year fraction of period i. The last part is zero when the payment date equals the accrual end. Zero-coupon bonds use the direct year fraction from settlement to maturity. Under ACT/ACT ICMA, x is counted in coupon periods from the reference periods and ignores payment-date shifts.
+
+Alternatives: Chain the year fraction between successive payment dates. This matched QuantLib on 93% of 13,112 sampled flows, against 97% for the chosen rule, and fully matched 378 of about 400 bonds against 392.
+
+Consequences: Parity with QuantLib is exact (1e-9) whenever payment dates equal accrual dates. For the 30/360 variants combined with adjusted payment dates, QuantLib's steps near the 31st and the end of February cannot be reproduced from the date pairs alone. The difference is recorded as R-02 in `BUGS_AND_ISSUES.md` and measured by `test_30_360_with_adjusted_payment_dates_known_difference`.
+
+## D-09: Prices are quoted per 100 of outstanding principal
+
+Date: 2026-12-05. Status: accepted.
+
+Decision: Clean price, dirty price and accrued interest are quoted per 100 of the principal outstanding at settlement. The outstanding fraction of the original face is reported next to them. The kernel computes present values per 100 of the original face, and `kernel.quote` converts.
+
+Reasoning: This is the market convention for amortizing bonds and the one QuantLib uses. It makes no difference for bonds that do not amortize.
+
+## D-10: Explicit next-to-last date generates the schedule backward from that date
+
+Date: 2026-12-05. Status: accepted.
+
+Decision: When a next-to-last coupon date is given without a first coupon date, regular dates are generated backward from it, the same approach as QuantLib. With both dates given, regular dates are generated forward from the first coupon date and the grid must be aligned.
+
+Reasoning: The two approaches differ only when a month-end clamp is involved (for example 31 December with monthly coupons). Matching QuantLib removed the only failing cell in the conformance matrix.
