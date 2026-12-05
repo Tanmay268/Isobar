@@ -56,17 +56,21 @@ Tests marked `slow` (one million date pairs per day count, two million oracle co
 
 | Item | Value |
 |---|---|
-| Comparisons | {{BOUND_COMPARISONS}} |
-| Violations | {{BOUND_VIOLATIONS}} |
-| Largest error over bound | {{BOUND_MAX}} |
-| 99th percentile of error over bound | {{BOUND_P99}} |
-| Median of error over bound | {{BOUND_MEDIAN}} |
+| Comparisons | 1,999,974 |
+| Violations | 0 |
+| Largest error over bound | 0.352 |
+| 99th percentile of error over bound | 0.145 |
+| Median of error over bound | 0.020 |
 | Constants | K_TERM 8, K_ARG 16, EXPONENT_OFFSET_ERROR 4 |
-| Run time | {{BOUND_SECONDS}} s on {{BOUND_WORKERS}} worker processes |
+| Run time | 967 s on 12 worker processes |
 
 The full report is `bench/bound_validation.json`. The bound is validated by measurement. It is not a formal proof (D-04).
 
 Defects that this validation found are B-05 to B-09 in `BUGS_AND_ISSUES.md`. A 6,000-comparison run was clean, and the long-bond defect (B-07) appeared only in a 60,000-comparison run, so the large run is part of the method, not a formality.
+
+## Stress run
+
+`scripts/stress_stream.py` priced 1,000,000 generated bonds (500 MB of JSON lines) in 58.6 s with 8 worker processes. The parent process peaked at 208 MB and the largest worker at 199 MB, so memory does not grow with the input. 21 rows were rejected with a reason. The result is in `bench/stress_1m.json`.
 
 ## Determinism
 
@@ -91,7 +95,7 @@ Defects that this validation found are B-05 to B-09 in `BUGS_AND_ISSUES.md`. A 6
 ## Running the tests
 
 ```bash
-python -m pytest -m "not slow"     # about {{TEST_SECONDS}} s, {{TEST_COUNT}} tests
+python -m pytest -m "not slow"     # about 92 in the container s, 159 tests
 python -m pytest                    # adds the long runs
 python -m isobar verify             # self-check
 python -m isobar verify --deep --workers 8

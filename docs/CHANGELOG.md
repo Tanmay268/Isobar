@@ -16,6 +16,9 @@ Dates use YYYY-MM-DD. Newest entries first.
 - Added `solve.py`, `engine.py`, `batch.py`, `oracle.py`, `synth.py`, `verify.py`, `elasticity.py`, `receipt.py`, `bench.py`, `demo.py` and `cli.py`.
 - Added the Dockerfile, `requirements.lock`, `requirements-dev.lock` and the Makefile.
 - Fixed B-04 to B-08 (error bound and harness defects found by the invariant tests and the oracle).
+- Added streaming batch pricing with an incremental digest, property-based tests, CLI tests, the skeleton cache limit and the stress script.
+- Recorded measured results: `bench/results.md`, `bench/bound_validation.json`, `bench/stress_1m.json`.
+- Fixed B-09 and B-10.
 - Set the error bound constants to K_TERM 8, K_ARG 16 and EXPONENT_OFFSET_ERROR 4 after measuring the error ratio on 600,000 comparisons.
 - Added repository scaffold, `pyproject.toml`, lint and type-check configuration.
 - Added base documents: project overview, requirements, tech stack, decisions, implementation plan, task tracker.

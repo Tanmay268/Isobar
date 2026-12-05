@@ -21,15 +21,19 @@ Last updated: 2026-12-05.
 
 ## In progress
 
-- Phase 8: two-million comparison validation run.
-- Phase 12: benchmarks.
+- None.
 
 ## Pending
 
-- Container run of the sample workload and of the test suite, timed on a quiet machine.
-- GitHub Actions workflow.
-- Remaining documents: architecture, system design, API, schema, testing strategy, guidelines.
-- README and SUBMISSION.
+- Fill the candidate name, roll number and commit SHA in `SUBMISSION.md`.
+- Run the GitHub Actions workflow (it has not been run from this environment).
+
+## Done (final phases)
+
+- Phase 8: two-million comparison validation: 1,999,974 comparisons, no violations.
+- Phase 12: benchmarks in `bench/results.md`, one-million bond stress run in `bench/stress_1m.json`.
+- Phase 13: hardening, `ruff` and `mypy --strict` clean, 159 tests pass in the container.
+- Phase 14: container run of the sample workload takes about 50 seconds, documents, README and SUBMISSION.
 
 ## Blocked
 

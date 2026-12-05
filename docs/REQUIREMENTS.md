@@ -27,9 +27,9 @@ Status values: Planned, In progress, Done, Deferred. The status column is update
 | ID | Requirement | Status |
 |---|---|---|
 | NFR-01 | The same input produces the same output bytes on any worker count and on both Windows and Linux. | Done |
-| NFR-02 | The reported error bound is never smaller than the measured error against the arbitrary-precision oracle. | Planned |
-| NFR-03 | Prices match QuantLib to within 1e-9 per 100 face on all supported conventions that QuantLib also supports, with the documented exception R-02. | In progress |
-| NFR-04 | `make run` or `docker run` builds and runs the sample workload in under 3 minutes. | Planned |
+| NFR-02 | The reported error bound is never smaller than the measured error against the arbitrary-precision oracle. | Done |
+| NFR-03 | Prices match QuantLib to within 1e-9 per 100 face on all supported conventions that QuantLib also supports, with the documented exception R-02. | Done |
+| NFR-04 | `make run` or `docker run` builds and runs the sample workload in under 3 minutes. | Done |
 | NFR-05 | All dependencies are pinned with hashes. | Done |
 | NFR-06 | Source code passes `ruff` and `mypy --strict`. | Done |
 | NFR-07 | Malformed input never raises an unhandled exception and never produces NaN or infinity in output. | Done |

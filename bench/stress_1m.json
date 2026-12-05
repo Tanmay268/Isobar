@@ -1,0 +1,15 @@
+{
+  "isobar_version": "1.0.0",
+  "bonds": 1000000,
+  "priced": 999979,
+  "errors": 21,
+  "workers": 8,
+  "chunk": 4096,
+  "input_mb": 500.8,
+  "generate_seconds": 34.1,
+  "price_seconds": 58.6,
+  "bonds_per_second": 17052,
+  "peak_memory_parent_mb": 208,
+  "peak_memory_largest_worker_mb": 199,
+  "output_digest": "89bdbb6f57fa1dbfe80e84e523c89a0814b7010f7ce28a4d6629be2c688d19a8"
+}

@@ -25,12 +25,40 @@ docker build --target runtime -t isobar .
 docker run --rm -v "$PWD/out:/out" isobar
 ```
 
-The run takes about {{DEMO_SECONDS}} seconds after the image is built. It prints the results of five steps and writes `out/receipt.html`, `out/sample_results.jsonl` and `out/bench_quick.md`.
+The run takes about 50 seconds after the image is built. It prints the results of five steps and writes `out/receipt.html`, `out/sample_results.jsonl` and `out/bench_quick.md`.
 
 ### Expected output
 
 ```text
-{{DEMO_OUTPUT}}
+== 1. Verification ==
+PASS  determinism across worker counts (I6): 1200 bonds, workers [1, 2, 4], digest 008c819f7d640e66
+PASS  batch composition independence (I14): 43 bonds compared alone and in a batch of 300, 0 differences
+PASS  accounting identities and solver round trip (I1, I2, I5): max |clean+accrued-dirty| 1.4e-14, monotone True, max yield round-trip error 5.9e-14
+PASS  error bound against the oracle (I8): 6000 comparisons, 0 violations, error/bound max 0.240, p99 0.143, median 0.021
+
+== 2. One bond, price receipt ==
+SAMPLE-LONG-FIRST-STUB: clean 104.350000, yield 6.569320%, yield to worst 6.090818% on 2029-08-16, Z-spread 162.38 bp
+error bound 2.18e-13, receipt hash fceede43a2549181
+written /out/receipt.html
+
+== 3. Batch of sample term sheets ==
+workers 1: 400 rows, 398 priced, 2 rejected, 325 rows/s, digest 188023611434fb89
+workers 8: 400 rows, 398 priced, 2 rejected, 1,482 rows/s, digest 188023611434fb89
+identical output for all worker counts: True
+written /out/sample_results.jsonl
+
+== 4. Demand elasticity (statistical estimate) ==
+elasticity -1.349, 95% interval [-1.787, -0.919] from 240 samples
+
+== 5. Benchmark (quick) ==
+| Reprice at new yields, price and error bound (cached schedules) | 107,986 [105,384, 110,326] |
+| Reprice, price only, no error bound | 151,052 [147,748, 156,623] |
+| Reprice with duration and convexity (order-2 jets) | 55,263 [53,202, 56,816] |
+| 1 | 5,933 [5,824, 6,042] | 1.00x | `ed1273fa04cd4901` |
+| p50 | p95 | p99 | p99.9 |
+written /out/bench_quick.md
+
+Total time 47.8 s. All checks passed.
 ```
 
 Timings and throughput depend on the machine.
@@ -140,6 +168,7 @@ docs/                         project documentation
 
 ## Limitations
 
+- Throughput is modest for Python: about 110,000 bonds/s for repricing with cached schedules and 15,000 bonds/s from JSON files (`bench/results.md`). Parsing and block building dominate.
 - Calendars are data files. Only `weekends`, `none` and a fictional `sample_holidays` file are shipped, so real holiday calendars must be supplied.
 - Option exercise dates must be coupon dates. Floating-rate bonds are not supported.
 - 30/360 day counts with business-day adjusted payment dates match QuantLib on at least 95% of random bonds, not all (R-02).

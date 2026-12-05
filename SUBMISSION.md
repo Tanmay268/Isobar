@@ -33,7 +33,17 @@ Fifteen invariants are tested, among them: yield round trip, clean plus accrued 
 
 ## 6. Benchmarks
 
-{{BENCH_SECTION}}
+Container on an AMD Ryzen 7 7735U (16 logical CPUs, Docker Desktop), one process unless stated; full tables in `bench/results.md`.
+
+| Measure | Result |
+|---|---|
+| Reprice, cached schedules, with error bound | 110,151 bonds/s |
+| End to end, warm cache | 24,182 bonds/s |
+| JSON file, 1 / 8 workers | 4,976 / 14,685 bonds/s |
+| 1,000,000 bonds streamed, 8 workers | 58.6 s, 208 MB peak |
+| Single bond latency p50 / p99 | 913 / 3,904 us |
+
+The error bound adds 1.55x to a price-only reprice. Against a naive Python loop the kernel is 3.3x faster. Error bound against a 120-bit oracle: 1,999,974 comparisons, no violation, worst error 35% of the bound.
 
 ## 7. Trade-offs and scalability limits
 

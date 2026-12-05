@@ -214,11 +214,11 @@ def _quantlib_rates(reqs: list[PricingRequest], n: int) -> tuple[float, float] |
 
 def run_benchmarks(quick: bool = True, workers: int = 1) -> str:
     """Run all benchmarks and return a Markdown report."""
-    repeats = 5 if quick else 30
-    pool_size = 300 if quick else 2000
-    n_e2e = 8_000 if quick else 100_000
-    n_file = 20_000 if quick else 300_000
-    lat_calls = 1_500 if quick else 10_000
+    repeats = 5 if quick else 10
+    pool_size = 300 if quick else 1000
+    n_e2e = 8_000 if quick else 50_000
+    n_file = 20_000 if quick else 100_000
+    lat_calls = 1_500 if quick else 5_000
     chunk = 4096
     lines: list[str] = ["# Benchmark results", ""]
     lines += ["## Environment", "", "| Item | Value |", "|---|---|"]
